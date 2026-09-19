@@ -191,7 +191,7 @@ which is exactly what turned up the stale screenshot sets.
 python3 AppStore/capture_screenshots.py all
 
 # Metadata
-APPSHIP=/Users/kai/work/areas/ios/appstoreconnect/appship/.build/release/AppShip
+APPSHIP=/Users/kai/work/areas/ios/studio/appstoreconnect/appship/.build/release/AppShip
 $APPSHIP metadata --bundle-id de.kaikunze.Gait --platform IOS \
   --description-file AppStore/gait/metadata/description.txt \
   --keywords-file AppStore/gait/metadata/keywords.txt \
@@ -270,14 +270,14 @@ and every app is a **project repo whose name becomes the path**. The site lives
 on that repo's `gh-pages` branch at the root, with a `.nojekyll` file. There is
 no `CNAME` in the project repos; the domain is set at the account level.
 
-Gait's working copy is `/Users/kai/work/areas/ios/gait-gh`, cloned from
-`kkai/Gait` on `gh-pages`, matching `numeriqo-gh` and `aimemo-site`. To publish
+Gait's working copy is `/Users/kai/work/areas/ios/tools/gait-site`, cloned from
+`kkai/Gait` on `gh-pages`, matching `just-puzzles/numeriqo-site` and `tools/aimemo-site`. To publish
 a change:
 
 ```bash
-cd gait-gh
-cp ../gait2.0/Gait/AppStore/{index.html,gait-privacy.html} .
-cp ../gait2.0/Gait/AppStore/assets/*.png assets/
+cd tools/gait-site   # from the workspace root
+cp ../gait/Gait/AppStore/{index.html,gait-privacy.html} .
+cp ../gait/Gait/AppStore/assets/*.png assets/
 git add -A && git commit -m "…" && git push origin gh-pages
 ```
 
