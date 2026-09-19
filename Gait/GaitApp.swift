@@ -11,7 +11,27 @@ import SwiftUI
 struct GaitApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-GaitShowGallery") {
+                DesignGalleryView()
+            } else {
+                root
+            }
+            #else
+            root
+            #endif
         }
+    }
+
+    /// Which app this binary is. The design system carries the free/Pro
+    /// distinction in the environment instead, so this stays the only place the
+    /// two apps genuinely diverge.
+    @ViewBuilder
+    private var root: some View {
+        #if GAITPRO
+        GaitProRootView()
+        #else
+        ContentView()
+        #endif
     }
 }

@@ -1,0 +1,9 @@
+NEW
+- Export your history as a CSV file from the History tab, for the range you have selected.
+- Opening the app retraces your day. The footprint trail walks in from the start and the count climbs with it.
+- Reaching your goal now has a moment of its own: the trail ripples, the arc at the end swells, and your iPhone taps once. It happens once a day, when your steps cross the line.
+- Pull to refresh on Today.
+
+FIXED
+- Days in History now run midnight to midnight, so each one matches the total in the Health app. They used to start at whatever time you opened the app.
+- Left open overnight, the app kept adding to yesterday. It now starts the new day at midnight and catches up when you come back to it.

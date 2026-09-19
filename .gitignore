@@ -1,0 +1,12 @@
+# Xcode
+build/
+DerivedData/
+*.xcarchive
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+.swiftpm/
+.build/
+
+# macOS
+.DS_Store

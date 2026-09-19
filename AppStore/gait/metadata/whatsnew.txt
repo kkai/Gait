@@ -1,0 +1,8 @@
+NEW
+- Opening Gait retraces your day. The footprint trail walks in from the start and the count climbs with it.
+- Reaching your goal now has a moment of its own: the trail ripples, the arc at the end swells, and your iPhone taps once. It happens once a day, when your steps cross the line.
+
+FIXED
+- Left open overnight, Gait kept adding to yesterday. It now starts the new day at midnight and catches up when you come back to it.
+
+With Reduce Motion on, the trail and the count appear at their final values straight away.

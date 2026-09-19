@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gait — steps, counted on your iPhone</title>
+<meta name="description" content="Gait counts your steps on your iPhone. One source, one number, nothing to reconcile. Gait Pro adds the eight walking measurements Apple Health records.">
+<link rel="icon" href="assets/gait-icon.png">
+<meta property="og:title" content="Gait">
+<meta property="og:description" content="Steps, counted on your iPhone. No Health permission, no account, no ads.">
+<meta property="og:image" content="assets/gait-icon.png">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    /* Sampled from the app icons. The apps use exactly these. */
+    --sky-top:   #A3E7FC;
+    --sky-bottom:#D9E7FE;
+    --mark:      #5A73DE;
+    --ink:       #23306B;
+    --ink-soft:  #3D4E9E;
+    --glass:        rgba(255, 255, 255, .55);
+    --glass-strong: rgba(255, 255, 255, .78);
+    --hairline:  rgba(90, 115, 222, .18);
+
+    /* The audience is entirely Apple users, so the page is set in the same
+       faces the app is, on the reader's own device. */
+    --display: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+
+    --measure: 62ch;
+    --page: 1080px;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--body);
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 62%, var(--sky-bottom) 100%);
+    background-attachment: fixed;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .wrap { width: min(100% - 2.5rem, var(--page)); margin-inline: auto; }
+
+  a { color: var(--mark); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; border-radius: 6px; }
+
+  /* ---------- nav ---------- */
+  .nav { position: sticky; top: 0; z-index: 10; padding: .7rem 0;
+         background: rgba(255,255,255,.4); backdrop-filter: blur(14px);
+         -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--hairline); }
+  .nav .wrap { display: flex; align-items: center; gap: 1.5rem; }
+  .nav__mark { display: flex; align-items: center; gap: .6rem; font-family: var(--display);
+               font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+  .nav__mark img { width: 28px; height: 28px; border-radius: 7px; }
+  .nav__links { margin-left: auto; display: flex; gap: 1.4rem; font-size: .93rem; }
+  .nav__links a { color: var(--ink-soft); text-decoration: none; }
+  .nav__links a:hover { color: var(--mark); }
+  @media (max-width: 620px) { .nav__links a:not(.nav__cta) { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero { padding: clamp(2.5rem, 8vw, 5.5rem) 0 clamp(2rem, 5vw, 3.5rem); }
+  /* Two columns rather than a trail floated behind the text: the earlier
+     absolute placement put a footprint straight through the lede. */
+  .hero__grid { display: grid; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  @media (min-width: 900px) { .hero__grid { grid-template-columns: 1.02fr .98fr; } }
+  .hero h1 { font-family: var(--display); font-weight: 700;
+             font-size: clamp(2.3rem, 5.6vw, 3.85rem); line-height: 1.04;
+             letter-spacing: -.025em; max-width: 14ch; }
+  .hero__lede { margin-top: 1.15rem; font-size: clamp(1.05rem, 2vw, 1.2rem);
+                color: var(--ink-soft); max-width: 36ch; }
+
+  /* The trail climbs lower-left to upper-right, as the icon draws it. */
+  .trail { display: block; width: 100%; height: auto; overflow: visible; }
+  .trail .print { fill: var(--mark); }
+  @media (max-width: 899px) { .hero__art { order: 2; margin-inline: -.5rem; } }
+
+  .print { opacity: 0; animation: step .5s var(--ease) forwards;
+           animation-delay: calc(.25s + var(--i) * .11s); transform-box: fill-box; }
+  @keyframes step { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .print { animation: none; opacity: 1; }
+    html { scroll-behavior: auto; }
+  }
+
+  .cta-row { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .7rem; }
+  .btn { display: inline-flex; align-items: center; gap: .55rem; padding: .72rem 1.25rem;
+         border-radius: 999px; font-size: .97rem; font-weight: 600; text-decoration: none;
+         border: 1px solid transparent; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+  .btn:hover { transform: translateY(-1px); }
+  .btn--primary { background: var(--mark); color: #fff; box-shadow: 0 6px 18px rgba(90,115,222,.32); }
+  .btn--primary:hover { box-shadow: 0 10px 26px rgba(90,115,222,.4); }
+  .btn--ghost { background: var(--glass-strong); color: var(--ink); border-color: var(--hairline);
+                backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .btn__price { font-weight: 400; opacity: .75; }
+
+  /* ---------- the stance ---------- */
+  .stance { padding: clamp(1.5rem, 4vw, 2.5rem) 0 clamp(2.5rem, 6vw, 4rem); }
+  .stance__list { display: grid; gap: 1px; background: var(--hairline);
+                  border: 1px solid var(--hairline); border-radius: 18px; overflow: hidden; }
+  @media (min-width: 760px) { .stance__list { grid-template-columns: repeat(3, 1fr); } }
+  .stance__item { background: var(--glass); backdrop-filter: blur(12px);
+                  -webkit-backdrop-filter: blur(12px); padding: 1.4rem 1.5rem; }
+  .stance__item b { display: block; font-family: var(--display); font-weight: 700;
+                    font-size: 1.06rem; color: var(--ink); }
+  .stance__item span { display: block; margin-top: .3rem; font-size: .93rem; color: var(--ink-soft); }
+
+  /* ---------- sections ---------- */
+  .section { padding: clamp(2.5rem, 7vw, 4.5rem) 0; }
+  .section > .wrap > h2 { font-family: var(--display); font-weight: 700;
+                          font-size: clamp(1.65rem, 3.6vw, 2.4rem); letter-spacing: -.02em; }
+  .section__lede { margin-top: .7rem; color: var(--ink-soft); max-width: var(--measure); }
+
+  /* ---------- two apps ---------- */
+  .apps { display: grid; gap: 1.25rem; margin-top: 2rem; }
+  @media (min-width: 820px) { .apps { grid-template-columns: 1fr 1fr; } }
+  .app { background: var(--glass); border: 1px solid var(--hairline); border-radius: 22px;
+         padding: 1.6rem; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+         display: flex; flex-direction: column; }
+  .app__head { display: flex; align-items: center; gap: .85rem; }
+  .app__head img { width: 52px; height: 52px; border-radius: 13px; }
+  .app__name { font-family: var(--display); font-weight: 700; font-size: 1.3rem; }
+  .app__price { font-size: .87rem; color: var(--ink-soft); }
+  .app ul { list-style: none; margin: 1.1rem 0 0; display: grid; gap: .5rem; font-size: .95rem; }
+  .app li { display: flex; gap: .6rem; align-items: baseline; color: var(--ink-soft); }
+  .app li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 999px;
+                    background: var(--mark); transform: translateY(-2px); }
+  .app .btn { margin-top: 1.4rem; align-self: flex-start; }
+  .app__shot { margin-top: 1.4rem; border-radius: 16px; overflow: hidden;
+               border: 1px solid var(--hairline); }
+  .app__shot img { display: block; width: 100%; height: auto; }
+
+  /* ---------- how you walk ---------- */
+  .groups { display: grid; gap: 1rem; margin-top: 2rem; }
+  @media (min-width: 720px) { .groups { grid-template-columns: repeat(2, 1fr); } }
+  .group { background: var(--glass); border: 1px solid var(--hairline); border-radius: 18px;
+           padding: 1.3rem 1.4rem; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .group h3 { font-family: var(--display); font-weight: 700; font-size: 1.06rem; }
+  .group__source { font-size: .82rem; color: var(--ink-soft); margin-top: .12rem; }
+  .group p { margin-top: .7rem; font-size: .94rem; color: var(--ink-soft); }
+
+  .note { margin-top: 1.6rem; font-size: .9rem; color: var(--ink-soft); max-width: var(--measure); }
+
+  /* ---------- privacy ---------- */
+  .privacy .wrap { background: var(--glass-strong); border: 1px solid var(--hairline);
+                   border-radius: 24px; padding: clamp(1.6rem, 4vw, 2.6rem);
+                   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .privacy h2 { font-family: var(--display); font-weight: 700;
+                font-size: clamp(1.5rem, 3.2vw, 2.1rem); letter-spacing: -.02em; }
+  .privacy p { margin-top: .9rem; color: var(--ink-soft); max-width: var(--measure); }
+
+  /* ---------- footer ---------- */
+  .footer { padding: 3rem 0 4rem; font-size: .88rem; color: var(--ink-soft); }
+  .footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; align-items: center;
+                  border-top: 1px solid var(--hairline); padding-top: 1.6rem; }
+  .footer nav { margin-left: auto; display: flex; gap: 1.4rem; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="nav__mark" href="#top"><img src="assets/gait-icon.png" alt="">Gait</a>
+    <nav class="nav__links">
+      <a href="#apps">Two apps</a>
+      <a href="#walk">How you walk</a>
+      <a href="#privacy">Privacy</a>
+      <a class="nav__cta" href="https://apps.apple.com/app/id765009072">Get Gait</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero__grid">      <div class="hero__copy">
+        <h1>Steps, counted on your&nbsp;iPhone.</h1>
+        <p class="hero__lede">One source, one number, nothing to reconcile. No Health permission, no account, no ads.</p>
+        <div class="cta-row">
+          <a class="btn btn--primary" href="https://apps.apple.com/app/id765009072">Get Gait <span class="btn__price">Free</span></a>
+          <!-- Gait Pro price: must match App Store Connect. Raised from $0.99 with 2.0. -->
+          <a class="btn btn--ghost" href="https://apps.apple.com/app/id6502754730">Get Gait Pro <span class="btn__price">$4.99</span></a>
+        </div>
+      </div>
+      <div class="hero__art">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" class="trail" aria-hidden="true">
+  <defs>
+    <g id="gait-foot">
+      <path d="M0.5417,0.0391L0.5602,0.0284L0.5772,0.0203L0.5943,0.0137L0.6115,0.0083L0.6280,0.0040L0.6436,0.0022L0.6587,0.0028L0.6728,0.0046L0.6857,0.0074L0.6983,0.0102L0.7111,0.0125L0.7236,0.0157L0.7356,0.0201L0.7477,0.0252L0.7604,0.0319L0.7739,0.0403L0.7875,0.0492L0.8006,0.0576L0.8132,0.0670L0.8254,0.0775L0.8370,0.0881L0.8476,0.0988L0.8588,0.1122L0.8721,0.1291L0.8866,0.1475L0.9006,0.1666L0.9137,0.1882L0.9267,0.2125L0.9397,0.2391L0.9520,0.2685L0.9635,0.3011L0.9745,0.3376L0.9842,0.3769L0.9914,0.4153L0.9959,0.4541L0.9983,0.4946L0.9988,0.5327L0.9969,0.5695L0.9923,0.6093L0.9851,0.6498L0.9765,0.6882L0.9666,0.7244L0.9547,0.7581L0.9412,0.7886L0.9275,0.8148L0.9139,0.8372L0.9002,0.8576L0.8862,0.8773L0.8719,0.8956L0.8575,0.9115L0.8435,0.9254L0.8303,0.9373L0.8179,0.9469L0.8060,0.9548L0.7940,0.9623L0.7816,0.9695L0.7696,0.9756L0.7577,0.9804L0.7440,0.9847L0.7294,0.9883L0.7163,0.9917L0.7042,0.9954L0.6920,0.9980L0.6791,0.9983L0.6650,0.9973L0.6498,0.9956L0.6340,0.9928L0.6186,0.9884L0.6029,0.9821L0.5858,0.9737L0.5673,0.9635L0.5486,0.9514L0.5301,0.9370L0.5136,0.9204L0.5024,0.8998L0.4976,0.8699L0.4962,0.8288L0.4954,0.7812L0.4944,0.7308L0.4929,0.6794L0.4912,0.6334L0.4900,0.5950L0.4891,0.5531L0.4883,0.5032L0.4874,0.4540L0.4867,0.4094L0.4859,0.3656L0.4851,0.3194L0.4843,0.2710L0.4835,0.2210L0.4826,0.1711L0.4830,0.1279L0.4886,0.0968L0.5021,0.0737L0.5214,0.0541Z"/>
+      <path d="M0.0401,0.2750L0.0479,0.2625L0.0555,0.2532L0.0629,0.2458L0.0710,0.2387L0.0796,0.2319L0.0874,0.2268L0.0944,0.2236L0.1019,0.2209L0.1099,0.2176L0.1175,0.2152L0.1250,0.2139L0.1333,0.2130L0.1422,0.2120L0.1504,0.2110L0.1581,0.2101L0.1664,0.2092L0.1755,0.2081L0.1850,0.2070L0.1943,0.2063L0.2035,0.2068L0.2136,0.2079L0.2251,0.2089L0.2357,0.2127L0.2421,0.2243L0.2445,0.2448L0.2453,0.2717L0.2459,0.3013L0.2470,0.3296L0.2483,0.3541L0.2493,0.3756L0.2498,0.3967L0.2501,0.4175L0.2505,0.4375L0.2508,0.4590L0.2512,0.4828L0.2516,0.5066L0.2520,0.5282L0.2523,0.5482L0.2527,0.5697L0.2531,0.5935L0.2535,0.6181L0.2541,0.6431L0.2552,0.6692L0.2565,0.6967L0.2576,0.7266L0.2581,0.7582L0.2571,0.7845L0.2520,0.7989L0.2419,0.8036L0.2293,0.8039L0.2173,0.8025L0.2064,0.8007L0.1958,0.7993L0.1859,0.7985L0.1769,0.7976L0.1684,0.7959L0.1601,0.7938L0.1518,0.7916L0.1437,0.7895L0.1363,0.7873L0.1290,0.7846L0.1220,0.7812L0.1162,0.7777L0.1105,0.7745L0.1033,0.7707L0.0957,0.7658L0.0891,0.7604L0.0826,0.7546L0.0754,0.7477L0.0683,0.7397L0.0617,0.7304L0.0545,0.7193L0.0469,0.7071L0.0396,0.6948L0.0330,0.6814L0.0273,0.6655L0.0221,0.6480L0.0172,0.6296L0.0129,0.6105L0.0094,0.5913L0.0068,0.5731L0.0047,0.5556L0.0030,0.5362L0.0016,0.5128L0.0007,0.4871L0.0007,0.4613L0.0014,0.4378L0.0025,0.4168L0.0045,0.3950L0.0073,0.3724L0.0107,0.3523L0.0147,0.3345L0.0197,0.3178L0.0258,0.3028L0.0327,0.2889Z"/>
+    </g>
+  </defs>
+    <g class="print" style="--i:0" transform="translate(152.69 283.16) rotate(-34.27) translate(-52.06 -19.99) scale(104.11 39.99) translate(0,-1) scale(1,-1)">
+      <use href="#gait-foot"/>
+    </g>
+    <g class="print" style="--i:1" transform="translate(282.46 246.77) rotate(-27.46) translate(-52.06 -19.99) scale(104.11 39.99)">
+      <use href="#gait-foot"/>
+    </g>
+    <g class="print" style="--i:2" transform="translate(386.81 161.48) rotate(-20.66) translate(-52.06 -19.99) scale(104.11 39.99) translate(0,-1) scale(1,-1)">
+      <use href="#gait-foot"/>
+    </g>
+    <g class="print" style="--i:3" transform="translate(521.50 156.63) rotate(-13.86) translate(-52.06 -19.99) scale(104.11 39.99)">
+      <use href="#gait-foot"/>
+    </g>
+    <g class="print" style="--i:4" transform="translate(642.99 98.28) rotate(-7.06) translate(-52.06 -19.99) scale(104.11 39.99) translate(0,-1) scale(1,-1)">
+      <use href="#gait-foot"/>
+    </g>
+    <g class="print" style="--i:5" transform="translate(775.04 125.25) rotate(-0.25) translate(-52.06 -19.99) scale(104.11 39.99)">
+      <use href="#gait-foot"/>
+    </g>
+</svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="stance">
+    <div class="wrap">
+      <div class="stance__list">
+        <div class="stance__item">
+          <b>No Health permission</b>
+          <span>Gait reads the motion sensor in your iPhone. It never asks for access to Health, because it never needs it.</span>
+        </div>
+        <div class="stance__item">
+          <b>No account</b>
+          <span>Nothing to sign up for and nothing to sync. Your steps stay on your phone.</span>
+        </div>
+        <div class="stance__item">
+          <b>No ads</b>
+          <span>Free, and free of everything that usually comes with free. There is a tip jar if you want one.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="apps">
+    <div class="wrap">
+      <h2>Two apps</h2>
+      <p class="section__lede">Gait counts. Gait Pro explains. They share a look, a trail and a step counter; what differs is how far back you can see, and whether you want to know how you walk rather than just how much.</p>
+
+      <div class="apps">
+        <article class="app">
+          <div class="app__head">
+            <img src="assets/gait-icon.png" alt="">
+            <div>
+              <div class="app__name">Gait</div>
+              <div class="app__price">Free</div>
+            </div>
+          </div>
+          <ul>
+            <li>Today's steps as a trail that fills toward your goal</li>
+            <li>Distance, walking speed, cadence and floors climbed</li>
+            <li>Pick a daily goal: 5,000, 8,000, 10,000 or 12,000</li>
+            <li>One source, so one number</li>
+          </ul>
+          <a class="btn btn--primary" href="https://apps.apple.com/app/id765009072">Get Gait</a>
+          <div class="app__shot"><img src="assets/gait-today.png" alt="Gait's today screen: a footprint trail filling toward the day's goal, with distance, speed, cadence and floors below it." loading="lazy"></div>
+        </article>
+
+        <article class="app">
+          <div class="app__head">
+            <img src="assets/gaitpro-icon.png" alt="">
+            <div>
+              <div class="app__name">Gait Pro</div>
+              <div class="app__price">$4.99, bought once</div>
+            </div>
+          </div>
+          <ul>
+            <li>The eight walking measurements Apple Health records</li>
+            <li>Thirty days of history for each, with the noise marked</li>
+            <li>Your steps by week, month, quarter or year</li>
+            <li>Everything on your device, nothing sent anywhere</li>
+          </ul>
+          <a class="btn btn--primary" href="https://apps.apple.com/app/id6502754730">Get Gait Pro</a>
+          <div class="app__shot"><img src="assets/gaitpro-mobility.png" alt="Gait Pro's Mobility screen: walking speed and step length with thirty-day charts, grouped under a heading that says they are measured by your iPhone." loading="lazy"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="walk">
+    <div class="wrap">
+      <h2>How you walk</h2>
+      <p class="section__lede">Your iPhone and Apple Watch already measure eight things about the way you walk. Apple Health records them and rarely explains them. Gait Pro groups them by what produces them, so when something is missing you learn what to do about it instead of staring at an empty chart.</p>
+
+      <div class="groups">
+        <div class="group">
+          <h3>Walking pattern</h3>
+          <div class="group__source">Measured by your iPhone</div>
+          <p>Walking speed, step length, walking asymmetry and double support. Measured during steady walking on flat ground, so they need the phone in a pocket.</p>
+        </div>
+        <div class="group">
+          <h3>Balance</h3>
+          <div class="group__source">Measured by your iPhone</div>
+          <p>Apple's walking steadiness, reported with Apple's own OK, Low and Very Low labels. It needs about two weeks of walking before it appears.</p>
+        </div>
+        <div class="group">
+          <h3>Endurance</h3>
+          <div class="group__source">Measured by your Apple Watch</div>
+          <p>Six-minute walk distance: Apple's estimate of how far you could walk on flat ground in six minutes.</p>
+        </div>
+        <div class="group">
+          <h3>Stairs</h3>
+          <div class="group__source">Measured by your iPhone</div>
+          <p>How fast you climb a flight and how fast you come back down, recorded when you take the stairs with your phone in a pocket.</p>
+        </div>
+      </div>
+
+      <p class="note">Apple publishes how small a change each of these can reliably detect. Gait Pro shades that range on every chart and says plainly when a month's variation falls inside it, so you are not reading meaning into noise.</p>
+    </div>
+  </section>
+
+  <section class="section privacy" id="privacy">
+    <div class="wrap">
+      <h2>Nothing leaves your device</h2>
+      <p>Neither app has an account, a server or an analytics SDK. Gait has no HealthKit entitlement at all, so it could not read your health data even if it tried. Gait Pro reads the measurements Apple Health has already recorded, on your device, and writes nothing back.</p>
+      <p>Gait Pro reads and visualises measurements taken by Apple Health. It does not measure anything itself. It is not a medical device and does not diagnose anything. Talk to a doctor before making decisions about your health.</p>
+      <p><a href="gait-privacy.html">Read the privacy policy</a></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>&copy; <span id="year">2026</span> Kai Kunze</span>
+    <nav>
+      <a href="gait-privacy.html">Privacy</a>
+      <a href="https://apps.apple.com/app/id765009072">Gait</a>
+      <a href="https://apps.apple.com/app/id6502754730">Gait Pro</a>
+    </nav>
+  </div>
+</footer>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

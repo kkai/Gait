@@ -1,0 +1,24 @@
+ABOUT THE HEALTH DATA
+
+Gait Pro does not measure anything. Every value it shows is computed by Apple Health on the user's iPhone or Apple Watch, and Gait Pro reads and visualises it. The app states this on the Mobility screen itself.
+
+It reads the following, all read-only, with no write access requested:
+- Step count
+- Walking speed, walking step length, walking asymmetry percentage, walking double support percentage
+- Apple walking steadiness, and the walking steadiness event category
+- Six-minute walk test distance
+- Stair ascent speed and stair descent speed
+
+Walking steadiness is presented using Apple's own OK, Low and Very Low labels, and the thresholds behind them are read from HKAppleWalkingSteadinessClassification at runtime rather than hardcoded.
+
+The app makes no diagnosis, no fall-risk claim, and no assessment of the user's health. Copy throughout describes what each measurement is, never what it means for the person reading it. The Mobility screen carries a disclaimer stating that the app is not a medical device, does not diagnose anything, and that the user should talk to a doctor before making decisions about their health.
+
+No health data leaves the device. There is no network access, no account, no analytics and no third-party SDK of any kind. Nothing is written to iCloud.
+
+EXPORT
+
+The History tab has a share button that writes the loaded range as a CSV file: one row per day with the date, the step total, the goal and whether it was reached. No mobility measurement is included. The file exists only when the user taps Share and chooses where to send it, through the system share sheet; the app itself sends nothing anywhere.
+
+REVIEWING WITHOUT DATA
+
+Mobility metrics only populate after the user has walked on flat ground with the iPhone in a pocket, and walking steadiness needs roughly two weeks of such walking. On a review device these cards will show their "Collecting" state with guidance on how to produce the data. That is the designed and expected appearance, not an error.

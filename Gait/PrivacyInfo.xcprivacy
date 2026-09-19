@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Neither app tracks anyone, has an account, or contacts a server. -->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+
+	<!--
+	  Nothing is collected. Gait counts steps on-device with CoreMotion and
+	  never asks for Health access at all; Gait Pro reads Health on-device and
+	  writes nothing back. No data leaves either app, so there is nothing to
+	  declare here. The App Privacy questionnaire in App Store Connect must say
+	  the same thing.
+	-->
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+
+	<!--
+	  Required-reason APIs. Only UserDefaults qualifies: the daily step goal is
+	  stored with @AppStorage. CoreMotion and HealthKit are privacy-sensitive but
+	  are governed by their usage-description strings, not by this list.
+
+	  The key below is NSPrivacyAccessedAPITypeReasons, with the word "Type" in
+	  the middle. Just Kakuro lost two builds to ITMS-91056 over that one word.
+	  Nothing local catches the misspelling: plutil -lint and altool both pass,
+	  and Apple reports it by email about an hour later. tools/verify_privacy.py
+	  checks it against a list hardcoded from Apple's documentation.
+	-->
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<!-- CA92.1: read and write only this app's own settings. -->
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

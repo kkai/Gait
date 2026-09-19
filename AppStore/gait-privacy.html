@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — Gait and Gait Pro</title>
+<meta name="description" content="Neither Gait nor Gait Pro collects, transmits or stores your data anywhere. There is no account, no server and no analytics.">
+<link rel="icon" href="assets/gait-icon.png">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --sky-top: #A3E7FC; --sky-bottom: #D9E7FE;
+    --mark: #5A73DE; --ink: #23306B; --ink-soft: #3D4E9E;
+    --glass-strong: rgba(255, 255, 255, .78);
+    --hairline: rgba(90, 115, 222, .18);
+    --display: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  }
+  body {
+    font-family: var(--body); color: var(--ink); line-height: 1.6;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 60%, var(--sky-bottom) 100%);
+    background-attachment: fixed; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: min(100% - 2.5rem, 720px); margin-inline: auto; }
+  a { color: var(--mark); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; border-radius: 6px; }
+
+  .top { padding: 1.4rem 0; }
+  .top a { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--display);
+           font-weight: 700; color: var(--ink); text-decoration: none; }
+  .top img { width: 26px; height: 26px; border-radius: 7px; }
+
+  .sheet { background: var(--glass-strong); border: 1px solid var(--hairline);
+           border-radius: 24px; padding: clamp(1.6rem, 5vw, 3rem); margin-bottom: 3rem;
+           backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  h1 { font-family: var(--display); font-weight: 700; letter-spacing: -.02em;
+       font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.1; }
+  .updated { margin-top: .5rem; color: var(--ink-soft); font-size: .9rem; }
+  .lede { margin-top: 1.2rem; font-size: 1.08rem; }
+  h2 { font-family: var(--display); font-weight: 700; font-size: 1.2rem;
+       margin-top: 2.2rem; }
+  p { margin-top: .8rem; color: var(--ink-soft); }
+  p.plain { color: var(--ink); }
+  ul { margin: .8rem 0 0 1.1rem; color: var(--ink-soft); }
+  li { margin-top: .35rem; }
+  .foot { padding-bottom: 3rem; font-size: .88rem; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap"><a href="index.html"><img src="assets/gait-icon.png" alt="">Gait</a></div>
+</header>
+
+<main class="wrap">
+  <div class="sheet">
+    <h1>Privacy</h1>
+    <p class="updated">Gait and Gait Pro. Last updated 9 August 2026.</p>
+
+    <p class="lede plain">Neither app collects anything. There is no account, no server, no analytics and no advertising. Nothing either app measures or reads ever leaves your device.</p>
+
+    <h2>What Gait does</h2>
+    <p>Gait reads your step count, distance, walking speed, cadence and floors climbed from the motion sensor in your iPhone, using Apple's CoreMotion framework. It asks for Motion &amp; Fitness access to do that, and for nothing else.</p>
+    <p>Gait has no HealthKit entitlement. It cannot read your Health data, and the code to do so is not in the app.</p>
+
+    <h2>What Gait Pro does</h2>
+    <p>Gait Pro reads measurements that Apple Health has already recorded on your iPhone and Apple Watch, and shows them to you. It asks for read access to:</p>
+    <ul>
+      <li>Step count</li>
+      <li>Walking speed, walking step length, walking asymmetry, walking double support</li>
+      <li>Apple walking steadiness, and walking steadiness events</li>
+      <li>Six-minute walk test distance</li>
+      <li>Stair ascent speed and stair descent speed</li>
+    </ul>
+    <p>Read access only. Gait Pro never writes anything to Health. You can grant or revoke any of it in Settings, under Privacy &amp; Security, then Health.</p>
+
+    <h2>Where your data goes</h2>
+    <p class="plain">Nowhere. Neither app makes any network request. There is no cloud sync, no iCloud storage of health data, no backend and no third-party SDK of any kind. Your daily step goal is stored on your device; everything else is read when you open the app and is not copied anywhere.</p>
+
+    <h2>Purchases</h2>
+    <p>Gait Pro is bought once from the App Store. Gait is free and has an optional tip jar. Purchases are handled entirely by Apple; neither app sees your payment details, and Apple's own privacy policy covers that transaction.</p>
+
+    <h2>Children</h2>
+    <p>Neither app is directed at children, collects personal information, or contains advertising or third-party content.</p>
+
+    <h2>Not medical advice</h2>
+    <p>Gait Pro reads and visualises measurements taken by Apple Health. It does not measure anything itself, is not a medical device, and does not diagnose, treat or make predictions about any condition. Talk to a doctor before making decisions about your health.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the date at the top of this page changes with it.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy in either app: <a href="mailto:kai.kunze@gmail.com">kai.kunze@gmail.com</a></p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><a href="index.html">Back to Gait</a></div>
+</footer>
+
+</body>
+</html>

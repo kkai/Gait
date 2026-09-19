@@ -1,0 +1,9 @@
+Gait is a step counter. It reads the step count from CoreMotion on the device and displays it. There is no account, no network access of any kind, and no analytics.
+
+Gait does not request HealthKit access and has no HealthKit entitlement.
+
+The only permission requested is Motion and Fitness, which is what supplies the step count, distance, walking speed, cadence and floor count shown on the single screen.
+
+The tip jar is one consumable in-app purchase ("Coffee"). It unlocks nothing. Nothing in the app is gated behind it, and the app behaves identically whether or not it is bought.
+
+To see the app populated on a device that has not been walked with, walk a short distance with the phone in a pocket, or open the app after any normal use. On a fresh device with no motion history the app shows an empty trail and a prompt to take a few steps, which is expected.
