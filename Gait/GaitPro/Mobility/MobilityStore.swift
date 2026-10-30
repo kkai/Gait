@@ -26,6 +26,8 @@ final class MobilityStore {
 
     private(set) var states: [MobilityMetric: MetricState] = [:]
     private(set) var isLoading = false
+    /// Whether Health exists here and whether its sheet has been answered.
+    private(set) var access: HealthAccess = .asked
 
     private let source: MobilityDataSource
     private let healthStore: HKHealthStore?
@@ -45,7 +47,12 @@ final class MobilityStore {
             self.source = HealthKitMobilitySource(healthStore: store)
             self.healthStore = store
         } else {
-            self.source = FixtureMobilitySource()
+            // No Health on this device. This used to fall back to the fixtures,
+            // in release builds too, so a Mac or a Health-less iPad showed eight
+            // invented measurements (and an "OK" steadiness label) as the
+            // reader's own. Fixtures are for `PreviewData` runs only, which are
+            // compiled out of release builds.
+            self.source = UnsupportedMobilitySource()
             self.healthStore = nil
         }
     }
@@ -54,17 +61,24 @@ final class MobilityStore {
         isLoading = true
         defer { isLoading = false }
 
+        // HealthKit returns nothing rather than an error for reads the user
+        // refused, so an empty result on its own cannot tell a refusal from a
+        // genuinely empty week. What it *can* tell us is whether the sheet was
+        // ever answered, which is worth saying plainly instead of advising
+        // someone to walk more.
+        //
+        // This used to ask `authorizationStatus(for:)`, which reports *sharing*
+        // status. Gait Pro shares nothing, so that answer said nothing about
+        // reading: it labelled every metric "Health access off" before the
+        // prompt and could never notice anything after it.
+        access = await currentAccess()
+        let notAsked = access == .notAsked
+
         for metric in MobilityMetric.allCases {
             do {
                 var state = try await source.series(for: metric, days: Self.window)
-                // HealthKit returns nothing rather than an error for reads the
-                // user refused, so an empty result on its own cannot tell a
-                // refusal from a genuinely empty week. What it *can* tell us is
-                // whether we ever asked: `.notDetermined` means the prompt has
-                // not been answered, which is worth saying plainly instead of
-                // advising someone to walk more.
-                if state.isCollecting, isDenied(metric) {
-                    state = .denied
+                if state.isCollecting, notAsked {
+                    state = .notAsked
                 }
                 states[metric] = state
             } catch {
@@ -83,9 +97,18 @@ final class MobilityStore {
         group.metrics.filter { state(for: $0).isCollecting }
     }
 
-    private func isDenied(_ metric: MobilityMetric) -> Bool {
-        guard let healthStore else { return false }
-        return healthStore.authorizationStatus(for: metric.quantityType) == .notDetermined
+    private func currentAccess() async -> HealthAccess {
+        if source is UnsupportedMobilitySource { return .unavailable }
+        // Fixtures and injected sources have no Health store to ask.
+        guard let healthStore else { return .asked }
+        return await HealthAccess.current(healthStore)
+    }
+}
+
+/// What a device without Health gets: an honest "not available" on every card.
+struct UnsupportedMobilitySource: MobilityDataSource {
+    func series(for metric: MobilityMetric, days: Int) async throws -> MetricState {
+        .unsupported
     }
 }
 #endif

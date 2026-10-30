@@ -58,9 +58,10 @@ nonisolated enum MetricState: Equatable, Sendable {
     case collecting
     /// This device cannot produce it at all, so no amount of walking will help.
     case unsupported
-    /// Health access was refused. Different from collecting, and fixable in a
-    /// different place.
-    case denied
+    /// The Health permission sheet has not been answered yet. Different from
+    /// collecting, and fixed by asking rather than by walking. (A *refused*
+    /// read cannot be detected at all; it looks like `.collecting`.)
+    case notAsked
 
     var series: MobilitySeries? {
         if case .ready(let series) = self { return series }

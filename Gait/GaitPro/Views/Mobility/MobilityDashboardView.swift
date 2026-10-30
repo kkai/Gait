@@ -21,6 +21,7 @@ import SwiftUI
 struct MobilityDashboardView: View {
 
     @State private var store = MobilityStore()
+    @Environment(HealthStore.self) private var healthStore
 
     var body: some View {
         NavigationStack {
@@ -30,6 +31,7 @@ struct MobilityDashboardView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: BrandMetrics.s6) {
                         intro
+                        accessNotice
 
                         ForEach(MobilityGroup.allCases) { group in
                             MobilityGroupView(group: group, store: store)
@@ -46,7 +48,9 @@ struct MobilityDashboardView: View {
             }
             .navigationTitle("Mobility")
             .brandClearNavigationBar()
-            .task { await store.load() }
+            // Keyed on access so the cards re-resolve once the first-launch
+            // Health sheet is answered, instead of staying "not shared".
+            .task(id: healthStore.accessChecks) { await store.load() }
             .refreshable { await store.load() }
         }
         .environment(\.brandVariant, .pro)
@@ -56,6 +60,43 @@ struct MobilityDashboardView: View {
         Text("Eight measurements of how you walk, computed by Apple Health on your iPhone and Apple Watch.")
             .font(BrandType.metricLabel)
             .foregroundStyle(BrandPalette.inkSecondary)
+    }
+
+    /// Said once, above the cards, when the reason they are empty is the same
+    /// for all of them.
+    @ViewBuilder
+    private var accessNotice: some View {
+        switch store.access {
+        case .unavailable:
+            noticeText("Health is not available on this device, so there are no measurements to show. "
+                       + "Gait Pro shows them on an iPhone where Health records them.")
+                .padding(BrandMetrics.s4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .brandCard()
+        case .notAsked:
+            VStack(alignment: .leading, spacing: BrandMetrics.s3) {
+                noticeText("These measurements come from Health. Gait Pro can show them once you allow it to read them. "
+                           + "It never writes anything to Health.")
+                Button("Allow Health Access") {
+                    Task { await healthStore.requestAuthorization() }
+                }
+                .font(BrandType.metricLabel)
+                .brandButton()
+                .tint(BrandPalette.mark)
+            }
+            .padding(BrandMetrics.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .brandCard()
+        case .asked:
+            EmptyView()
+        }
+    }
+
+    private func noticeText(_ text: String) -> some View {
+        Text(text)
+            .font(BrandType.metricLabel)
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Required by App Review 1.4.1, which asks health apps to point people at a
@@ -207,8 +248,8 @@ struct MobilityMetricCardView: View {
             Text("Not available on this device")
                 .font(BrandType.caption)
                 .foregroundStyle(.secondary)
-        case .denied:
-            Text("Health access off")
+        case .notAsked:
+            Text("Not shared with Gait Pro yet")
                 .font(BrandType.caption)
                 .foregroundStyle(.secondary)
         }
@@ -249,5 +290,6 @@ struct MobilityMetricCardView: View {
 
 #Preview {
     MobilityDashboardView()
+        .environment(HealthStore())
 }
 #endif
