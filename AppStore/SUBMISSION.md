@@ -17,6 +17,18 @@ Today. 3.0 and 2.0 both went live after the 2026-08-08 round.
 | Pending appInfo | `0b83b294-7130-4cf8-9953-fd58c0e87cc6` | `ab3f4b29-e521-415f-8c4c-efa0fabe8415` |
 | Price | Free | **$4.99** since 2026-09-19 (was $0.99; US manual, rest equalized) |
 
+**Builds 5 / 4 (branch `fix/no-fixture-data`, 2026-10-31, not uploaded) supersede
+the attached 4 / 3.** Do not submit the staged builds. Gait Pro 2.1 (3), like the
+live 2.0, falls back to invented mobility values (fixtures, including an "OK"
+steadiness label) when Health is unavailable; build 4 shows "not available"
+instead and gives Today and Mobility real empty states (no Health, Health not
+yet allowed, no data yet, Motion refused or unsupported). Both builds also let
+VoiceOver reach Open Settings and hear why the trail is empty. To ship: archive
+and upload Gait 3.1 (5) and Gait Pro 2.1 (4) as below, attach them to the
+versions above in place of 4 / 3, then submit. Check in Pricing and
+Availability whether Gait Pro is offered on Apple silicon Macs: if so, the
+live 2.0 shows fixture data there today.
+
 Done and read back through the API: description, keywords, promo and What's New
 match `*/metadata/*.txt`; review notes match `review-notes.txt` (Pro's gained
 an EXPORT section); subtitle set from `subtitle.txt` (Gait had a stale 2024 one,
