@@ -18,6 +18,7 @@ import SwiftUI
 struct ProTodayView: View {
 
     @Environment(HealthStore.self) private var healthStore
+    @Environment(\.openURL) private var openURL
 
     @AppStorage(GoalDefaults.key) private var dailyStepGoal = GoalDefaults.defaultGoal
     @State private var showingSettings = false
@@ -69,7 +70,33 @@ struct ProTodayView: View {
     private var hero: some View {
         TrailHeroView(stepCount: step.count,
                       goal: dailyStepGoal,
-                      emptySubtitle: "Take a few steps to start today's trail")
+                      emptySubtitle: emptySubtitle) {
+            if healthStore.motionAvailability == .needsPermission {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                }
+                .font(BrandType.metricLabel)
+                .brandButton()
+                .tint(BrandPalette.mark)
+                .padding(.top, BrandMetrics.s2)
+            }
+        }
+    }
+
+    /// Today's count comes from the pedometer, so these are the free app's
+    /// three reasons for an empty trail. It used to say "take a few steps" to
+    /// someone who had refused Motion, or was holding an iPad.
+    private var emptySubtitle: String {
+        switch healthStore.motionAvailability {
+        case .counting:
+            return "Take a few steps to start today's trail"
+        case .needsPermission:
+            return "Gait Pro needs Motion & Fitness access to count today's steps"
+        case .unsupported:
+            return "This device cannot count steps"
+        }
     }
 
     // MARK: - Metrics
@@ -110,18 +137,58 @@ struct ProTodayView: View {
                 .font(BrandType.sectionTitle)
                 .foregroundStyle(.primary)
 
-            if healthStore.steps.isEmpty {
-                Text("Days appear here as Health collects them.")
-                    .font(BrandType.metricLabel)
-                    .foregroundStyle(.secondary)
-            } else {
+            if !healthStore.steps.isEmpty {
                 WeekStrip(steps: Array(healthStore.steps.suffix(7)), goal: dailyStepGoal)
                     .frame(height: 96)
+            } else {
+                weekEmpty
             }
         }
         .padding(BrandMetrics.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()
+    }
+
+    /// Why there is no week to draw, which is one of three quite different
+    /// things. A refusal cannot be told apart from an empty week (HealthKit
+    /// hides it on purpose), so the "nothing yet" copy names both, kindly.
+    @ViewBuilder
+    private var weekEmpty: some View {
+        switch healthStore.access {
+        case .unavailable:
+            weekNote("Health is not available on this device, so there are no past days to show. "
+                     + "Today's count above still works if this device can count steps.")
+        case .notAsked:
+            VStack(alignment: .leading, spacing: BrandMetrics.s3) {
+                weekNote("Gait Pro reads your daily steps from Health to show your week. "
+                         + "It never writes anything to Health.")
+                Button("Allow Health Access") {
+                    Task {
+                        await healthStore.requestAuthorization()
+                        try? await healthStore.calculateSteps(days: healthStore.loadedDays)
+                    }
+                }
+                .font(BrandType.metricLabel)
+                .brandButton()
+                .tint(BrandPalette.mark)
+            }
+        case .asked:
+            if healthStore.hasLoadedSteps {
+                weekNote("No steps from Health for these days yet. They appear here as Health records them. "
+                         + "If nothing arrives, check that Gait Pro may read Steps in \(HealthAccess.settingsPath).")
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel("Loading your week")
+            }
+        }
+    }
+
+    private func weekNote(_ text: String) -> some View {
+        Text(text)
+            .font(BrandType.metricLabel)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

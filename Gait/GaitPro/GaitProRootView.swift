@@ -66,6 +66,8 @@ struct GaitProRootView: View {
         .brandMinimizingTabBar()
         .environment(healthStore)
         .task {
+            // Also sets `access`, which Today and Mobility read for their
+            // empty states.
             await healthStore.requestAuthorization()
             healthStore.initializePodometer()
             try? await healthStore.calculateSteps()

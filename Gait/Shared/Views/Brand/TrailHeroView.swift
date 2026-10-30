@@ -85,7 +85,8 @@ struct TrailHeroView<Accessory: View>: View {
         FootprintTrailView(progress: progress,
                            stepCount: stepCount,
                            goal: goal,
-                           celebration: celebration)
+                           celebration: celebration,
+                           accessibilityNote: stepCount > 0 ? nil : emptySubtitle)
             .frame(height: 200)
     }
 
@@ -97,12 +98,18 @@ struct TrailHeroView<Accessory: View>: View {
                 // change size halfway through walking in.
                 .font(BrandType.hero(size: stepCount >= 10_000 ? 46 : 56))
                 .foregroundStyle(BrandPalette.mark)
+                .accessibilityHidden(true)   // the trail announces the count
             Text(subtitle)
                 .font(BrandType.metricLabel)
                 .foregroundStyle(BrandPalette.inkSecondary)
+                // The trail announces both numbers, and while the count is zero
+                // it reads this sentence out as well (`accessibilityNote`).
+                .accessibilityHidden(true)
+            // Not hidden. It holds controls such as Open Settings, and hiding
+            // the whole stack once left VoiceOver users with no way to reach
+            // the fix, or to hear why the count was zero.
             accessory
         }
-        .accessibilityHidden(true)   // the trail already announces both numbers
     }
 
     private var subtitle: String {

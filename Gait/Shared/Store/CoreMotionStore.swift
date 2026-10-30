@@ -41,7 +41,11 @@ class CoreMotionStore {
         case unsupported
     }
 
-    var availability: Availability {
+    var availability: Availability { Self.currentAvailability }
+
+    /// Shared with Gait Pro's `HealthStore`, whose Today hero counts with the
+    /// same pedometer and has the same three reasons to be empty.
+    static var currentAvailability: Availability {
         if PreviewData.isEnabled { return .counting }
         guard CMPedometer.isStepCountingAvailable() else { return .unsupported }
         switch CMPedometer.authorizationStatus() {

@@ -34,9 +34,21 @@ class HealthStore {
     var steps: [Step] = []
     /// The range `steps` was last loaded for.
     private(set) var loadedDays = 7
+    /// False until the first history read has finished, so an empty `steps`
+    /// is not mistaken for "no data" while it is still loading.
+    private(set) var hasLoadedSteps = false
     var currentStep: CurrentStep = CurrentStep(count: 0, date: Date(), distance: 0.0, pace: 0.0, floorUp: 0.0, floorDown: 0.0, cadence: 0.0)
     var healthStore: HKHealthStore?
     var lastError: Error?
+    /// Whether Health exists here and whether its sheet has been answered.
+    /// See `HealthAccess` for why "refused" is not one of the answers.
+    private(set) var access: HealthAccess = .asked
+    /// Bumped on every reread of `access`, so a screen can reload on the
+    /// answer arriving even when the value itself did not change.
+    private(set) var accessChecks = 0
+    /// Today's hero counts with the pedometer, not with Health, so it has its
+    /// own reasons to be empty.
+    var motionAvailability: CoreMotionStore.Availability { CoreMotionStore.currentAvailability }
 
     private let pedometer = CMPedometer()
 
@@ -52,7 +64,19 @@ class HealthStore {
             healthStore = HKHealthStore()
         } else {
             lastError = HealthError.healthDataNotAvailable
+            access = .unavailable
         }
+    }
+
+    /// Rereads `access`. Cheap, and worth doing on every return to the
+    /// foreground, since the answer can change in Settings or Health meanwhile.
+    func refreshAccess() async {
+        defer { accessChecks += 1 }
+        if PreviewData.isEnabled {
+            access = .asked
+            return
+        }
+        access = await HealthAccess.current(healthStore)
     }
 
     func initializePodometer() {
@@ -121,6 +145,7 @@ class HealthStore {
     /// chart back to seven days under a picker still saying 1Y.
     func refreshToday() async {
         initializePodometer()
+        await refreshAccess()
         try? await calculateSteps(days: loadedDays)
     }
 
@@ -129,6 +154,7 @@ class HealthStore {
     ///   changed the highlighted segment and nothing else.
     func calculateSteps(days: Int = 7) async throws {
         loadedDays = days
+        defer { hasLoadedSteps = true }
 
         // Neither a pedometer nor Health samples exist on the simulator, so a
         // screenshot or preview run serves fixtures instead. See `PreviewData`.
@@ -139,10 +165,6 @@ class HealthStore {
         }
 
         guard let healthStore = self.healthStore else { return }
-
-        // Rebuilt from scratch each time. Appending to whatever was already
-        // there duplicated every row on a second call.
-        steps.removeAll()
 
         // Buckets are anchored to local midnight. They used to be anchored to
         // the moment of the query, so each "day" ran from, say, 14:32 to 14:32
@@ -162,15 +184,22 @@ class HealthStore {
         let stepsCount = try await sumOfStepsQuery.result(for: healthStore)
         
         guard let startDate = startDate else { return }
-        
+
+        // Built locally and assigned once. Clearing `steps` before the query
+        // blanked Today and History for its whole length (which read as "no
+        // data"), and two overlapping calls each appended their own copy.
+        var loaded: [Step] = []
         stepsCount.enumerateStatistics(from: startDate, to: endDate) { statistics, stop in
             let count = statistics.sumQuantity()?.doubleValue(for: .count())
             let step = Step(count: Int(count ?? 0), date: statistics.startDate)
             if step.count > 0 {
-                // add the step in steps collection
-                self.steps.append(step)
+                loaded.append(step)
             }
         }
+        // A newer call for a different range has started meanwhile; its
+        // result is the one that should land.
+        guard days == loadedDays else { return }
+        steps = loaded
     }
     
     /// Asks once, for everything Gait Pro will ever read.
@@ -185,7 +214,10 @@ class HealthStore {
     func requestAuthorization() async {
 
         // A screenshot run must not stop on the Health permission sheet.
-        if PreviewData.isEnabled { return }
+        if PreviewData.isEnabled {
+            await refreshAccess()
+            return
+        }
 
         guard let healthStore = self.healthStore else { return }
 
@@ -195,6 +227,7 @@ class HealthStore {
         } catch {
             lastError = error
         }
+        await refreshAccess()
     }
     
 }

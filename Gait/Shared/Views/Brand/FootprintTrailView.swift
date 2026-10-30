@@ -30,6 +30,10 @@ struct FootprintTrailView: View, Animatable {
     /// without a visible jump.
     var celebration: Double = 0
 
+    /// Read after the numbers, for the sentence that explains an empty trail
+    /// ("Gait needs Motion & Fitness access…"), which is otherwise only text.
+    var accessibilityNote: String? = nil
+
     var animatableData: AnimatablePair<Double, Double> {
         get { AnimatablePair(progress, celebration) }
         set {
@@ -55,7 +59,9 @@ struct FootprintTrailView: View, Animatable {
 
     private var accessibilityValue: String {
         let percent = Int((min(max(progress, 0), 1) * 100).rounded())
-        return "\(stepCount.formatted()) of \(goal.formatted()) steps, \(percent) percent"
+        let numbers = "\(stepCount.formatted()) of \(goal.formatted()) steps, \(percent) percent"
+        guard let accessibilityNote, !accessibilityNote.isEmpty else { return numbers }
+        return "\(numbers). \(accessibilityNote)"
     }
 
     // MARK: - Drawing
