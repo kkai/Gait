@@ -1,6 +1,6 @@
 # Gait and Gait Pro — submission runbook
 
-## Current release: Gait 3.1 and Gait Pro 2.1 (prepared 2026-09-19, NOT submitted)
+## Current release: Gait 3.1 (5) and Gait Pro 2.1 (4) (builds attached 2026-10-31, NOT submitted)
 
 The trail update: the trail walks in on open, a goal-reached moment (wave, gate
 swell, one success haptic, once a day), the pedometer restarting at midnight and
@@ -12,22 +12,24 @@ Today. 3.0 and 2.0 both went live after the 2026-08-08 round.
 |---|---|---|
 | Version | 3.1, id `fc4a1492-afad-45f6-b3fd-6b655e4215dc` | 2.1, id `26640b6f-1c81-4453-903b-668eeb4cd586` |
 | State | `PREPARE_FOR_SUBMISSION`, release **MANUAL** | same |
-| Build | **4**, id `f7a00e64-ec98-480d-b705-8244a4a0c27d`, VALID, attached | **3**, id `b205401b-10a4-43dd-af35-14926ccfacea`, VALID, attached |
+| Build | **5**, id `509ad87f-3aba-480f-83c4-43da636ac654`, VALID, attached 2026-10-31 (replaces 4 `f7a00e64-…`) | **4**, id `b289fc0d-2041-443b-b09f-781912fd7e3b`, VALID, attached 2026-10-31 (replaces 3 `b205401b-…`) |
 | Review detail | `b8f70414-0877-47e3-b764-b28fedbe954e` | `f5411f83-444c-412b-a04e-a5207cb144df` |
 | Pending appInfo | `0b83b294-7130-4cf8-9953-fd58c0e87cc6` | `ab3f4b29-e521-415f-8c4c-efa0fabe8415` |
 | Price | Free | **$4.99** since 2026-09-19 (was $0.99; US manual, rest equalized) |
 
-**Builds 5 / 4 (branch `fix/no-fixture-data`, 2026-10-31, not uploaded) supersede
-the attached 4 / 3.** Do not submit the staged builds. Gait Pro 2.1 (3), like the
+**Builds 5 / 4 (merged to `main` 2026-10-31) are uploaded and attached in place
+of 4 / 3.** What's New for both and Pro's review notes ("WITHOUT HEALTH") now
+cover the fix. Gait Pro 2.1 (3), like the
 live 2.0, falls back to invented mobility values (fixtures, including an "OK"
 steadiness label) when Health is unavailable; build 4 shows "not available"
 instead and gives Today and Mobility real empty states (no Health, Health not
 yet allowed, no data yet, Motion refused or unsupported). Both builds also let
 VoiceOver reach Open Settings and hear why the trail is empty. To ship: archive
 and upload Gait 3.1 (5) and Gait Pro 2.1 (4) as below, attach them to the
-versions above in place of 4 / 3, then submit. Check in Pricing and
-Availability whether Gait Pro is offered on Apple silicon Macs: if so, the
-live 2.0 shows fixture data there today.
+versions above in place of 4 / 3, then submit. Checked 2026-10-31: Gait Pro **is**
+offered on Apple silicon Macs (macOS 15+) and Vision Pro, so the live 2.0 shows
+fixture data on Macs today. Ship 2.1 (4) soon. Left to do: Kai's device test
+(Health allowed / not allowed, Motion off, VoiceOver, iPad), then submit both.
 
 Done and read back through the API: description, keywords, promo and What's New
 match `*/metadata/*.txt`; review notes match `review-notes.txt` (Pro's gained
