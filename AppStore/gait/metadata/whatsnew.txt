@@ -3,6 +3,7 @@ NEW
 - Reaching your goal now has a moment of its own: the trail ripples, the arc at the end swells, and your iPhone taps once. It happens once a day, when your steps cross the line.
 
 FIXED
+- VoiceOver now reaches the Open Settings button and hears why the trail is empty.
 - Left open overnight, Gait kept adding to yesterday. It now starts the new day at midnight and catches up when you come back to it.
 
 With Reduce Motion on, the trail and the count appear at their final values straight away.

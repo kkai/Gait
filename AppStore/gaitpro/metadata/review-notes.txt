@@ -22,3 +22,7 @@ The History tab has a share button that writes the loaded range as a CSV file: o
 REVIEWING WITHOUT DATA
 
 Mobility metrics only populate after the user has walked on flat ground with the iPhone in a pocket, and walking steadiness needs roughly two weeks of such walking. On a review device these cards will show their "Collecting" state with guidance on how to produce the data. That is the designed and expected appearance, not an error.
+
+WITHOUT HEALTH
+
+On devices without Health (Apple silicon Macs) every mobility card reads "Not available on this device"; no sample or placeholder values are shown. Before Health access is granted, Today and Mobility show an Allow Health Access button.

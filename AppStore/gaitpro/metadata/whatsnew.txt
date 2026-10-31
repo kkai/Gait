@@ -5,5 +5,8 @@ NEW
 - Pull to refresh on Today.
 
 FIXED
+- Where Health is not available, such as on a Mac, Gait Pro now says so. It used to show sample values instead.
+- Today explains an empty count: Health not yet allowed, no data yet, or Motion turned off.
+- VoiceOver now reaches the Open Settings button.
 - Days in History now run midnight to midnight, so each one matches the total in the Health app. They used to start at whatever time you opened the app.
 - Left open overnight, the app kept adding to yesterday. It now starts the new day at midnight and catches up when you come back to it.
