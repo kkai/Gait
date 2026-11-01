@@ -1,6 +1,14 @@
 # Gait and Gait Pro — submission runbook
 
-## Next release: Gait 3.2 (6) and Gait Pro 2.2 (5) (branch `release-3.2`, built 2026-11-01, not uploaded)
+## Next release: Gait 3.2 (6) and Gait Pro 2.2 (5) (branch `gait-3.3-free`, in TestFlight 2026-11-01)
+
+**Uploaded 2026-11-01 from `gait-3.3-free`** (= `release-3.2` plus the free
+app's yesterday line, last seven days and brisk minutes). Builds VALID,
+IN_BETA_TESTING in each app's "Internal" group with What to Test set: Gait
+build `77e8aa94-fd73-4b52-b4cd-ea683550b93b`, Gait Pro build
+`bb161898-03dc-4c2b-8659-60761d466911`. No App Store version 3.2 / 2.2 exists
+yet. Gait Pro's bundle id is `de.kaikunze.Gait-Pro` (with the hyphen).
+What's New 3.2 still needs the three free features added.
 
 Widgets, and for Pro goal days, a new goal picker and a Health primer. Built on
 3.1 / 2.1, which are not submitted yet: either ship 3.1 / 2.1 first and these
