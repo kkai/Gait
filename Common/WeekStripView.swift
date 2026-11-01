@@ -26,7 +26,10 @@ struct WeekStripView: View {
                                       ? BrandPalette.chartBar
                                       : BrandPalette.chartBarMuted)
                                 .frame(height: max(4, proxy.size.height * fraction))
+                                // Full column width made a short day a round blob.
+                                .frame(maxWidth: 22)
                         }
+                        .frame(maxWidth: .infinity)
                     }
                     Text(day.date.formatted(.dateTime.weekday(.narrow)))
                         .font(BrandType.caption)

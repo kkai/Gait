@@ -9,6 +9,7 @@ import UIKit
 struct ContentView: View {
 
     @State private var motionStore = CoreMotionStore()
+    @State private var history = MotionHistory()
     @State private var showingPayment = false
 
     @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
@@ -26,9 +27,22 @@ struct ContentView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: BrandMetrics.s6) {
                     wordmark
-                    hero
+                    VStack(alignment: .leading, spacing: BrandMetrics.s2) {
+                        hero
+                        comparison
+                    }
                     if step.count > 0 {
-                        metrics
+                        VStack(alignment: .leading, spacing: BrandMetrics.s2) {
+                            metrics
+                            if history.briskMinutes != nil {
+                                Text("Brisk minutes are minutes with \(MotionHistory.briskCadence) or more steps.")
+                                    .font(BrandType.caption)
+                                    .foregroundStyle(BrandPalette.inkSecondary)
+                            }
+                        }
+                    }
+                    if !history.pastDays.isEmpty {
+                        week
                     }
                     goalPresets
                     provenance
@@ -41,13 +55,22 @@ struct ContentView: View {
             }
             .scrollContentBackground(.hidden)
         }
-        .refreshable { motionStore.initializePodometer() }
+        .refreshable {
+            motionStore.initializePodometer()
+            await history.refresh(force: true)
+        }
         // Coming back to the foreground restarts the count from today's
         // midnight. Without this an app left open overnight kept adding to
         // yesterday, because the start date was fixed when it first appeared.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { motionStore.initializePodometer() }
+            if phase == .active {
+                motionStore.initializePodometer()
+                Task { await history.refresh(force: true) }
+            }
         }
+        // Yesterday's line moves with the clock and brisk minutes with the
+        // walking, so both follow the count. `refresh` asks at most once a minute.
+        .task(id: step.count) { await history.refresh() }
         .onAppear {
             motionStore.initializePodometer()
             if PreviewData.scene == "tipjar" { showingPayment = true }
@@ -98,6 +121,36 @@ struct ContentView: View {
         }
     }
 
+    // MARK: - Yesterday
+
+    /// Today against yesterday at the same time of day, which is a fairer
+    /// question at 10 a.m. than "how far from the goal". Hidden until there
+    /// is a count, where the empty state already says why there is none.
+    @ViewBuilder
+    private var comparison: some View {
+        if step.count > 0, let yesterday = history.yesterdaySoFar {
+            let difference = step.count - yesterday
+            Label {
+                Text(comparisonText(difference))
+            } icon: {
+                Image(systemName: difference > 0 ? "arrow.up.right"
+                      : (difference < 0 ? "arrow.down.right" : "equal"))
+                    .foregroundStyle(BrandPalette.mark)
+            }
+            .font(BrandType.metricLabel)
+            .foregroundStyle(BrandPalette.ink)
+            .contentTransition(.numericText())
+        }
+    }
+
+    private func comparisonText(_ difference: Int) -> String {
+        switch difference {
+        case 1...: "\(difference.formatted()) ahead of this time yesterday"
+        case ..<0: "\((-difference).formatted()) behind this time yesterday"
+        default: "Level with this time yesterday"
+        }
+    }
+
     // MARK: - Metrics
 
     /// One container, so the chips read as a single group of glass rather than
@@ -132,8 +185,38 @@ struct ContentView: View {
                 if step.floorUp > 0 {
                     MetricChip(label: "Floors", value: "\(Int(step.floorUp))")
                 }
+                if let brisk = history.briskMinutes {
+                    MetricChip(label: "Brisk minutes",
+                               value: Duration.seconds(brisk * 60)
+                                   .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
+                        .accessibilityHint("Minutes today with \(MotionHistory.briskCadence) or more steps")
+                }
             }
         }
+    }
+
+    // MARK: - Week
+
+    /// The days the iPhone itself remembers. Its pedometer keeps about a week,
+    /// so the free app shows a week, and says plainly where the rest is.
+    private var week: some View {
+        var totals = history.pastDays
+        totals.raise(.now, to: step.count)
+
+        return VStack(alignment: .leading, spacing: BrandMetrics.s3) {
+            Text("Last seven days")
+                .font(BrandType.sectionTitle)
+                .foregroundStyle(.primary)
+            WeekStripView(days: totals.days(7, endingOn: .now), goal: dailyStepGoal)
+                .frame(height: 96)
+            Text("Your iPhone keeps about a week of steps. Gait Pro reads every day in Health.")
+                .font(BrandType.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(BrandMetrics.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .brandCard()
     }
 
     // MARK: - Goal

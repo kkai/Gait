@@ -108,6 +108,25 @@ enum PreviewData {
                                              floorDown: 7,
                                              cadence: 1.84)
 
+    /// Yesterday up to this time of day, so the comparison under the hero
+    /// has a number: today's 7,412 in progress is 1,240 ahead of it, the
+    /// finished day 1,410 ahead.
+    static var yesterdaySoFar: Int {
+        switch scene {
+        case "complete": 9_850
+        default: 6_172
+        }
+    }
+
+    /// Brisk minutes today, in proportion to the scene's count.
+    static var briskMinutes: Int {
+        switch scene {
+        case "complete": 41
+        case "almost": 34
+        default: 23
+        }
+    }
+
     /// Recent days, oldest first, ending today.
     ///
     /// The last seven are hand-picked so the chart has a shape worth looking at:
