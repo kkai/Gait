@@ -46,6 +46,13 @@ class HealthStore {
     /// Bumped on every reread of `access`, so a screen can reload on the
     /// answer arriving even when the value itself did not change.
     private(set) var accessChecks = 0
+    /// Health's total for each of the last `goalDaysSpan` days, for goal days,
+    /// streaks and the widgets. Today is raised to the pedometer's count when
+    /// that is higher, since Health records with a lag.
+    private(set) var dailyTotals = DailyTotals()
+    /// About a year, plus a margin so a streak that started last November
+    /// still has its first day.
+    static let goalDaysSpan = 400
     /// Today's hero counts with the pedometer, not with Health, so it has its
     /// own reasons to be empty.
     var motionAvailability: CoreMotionStore.Availability { CoreMotionStore.currentAvailability }
@@ -81,7 +88,7 @@ class HealthStore {
 
     func initializePodometer() {
         if PreviewData.isEnabled {
-            PreviewData.stage { [weak self] step in self?.currentStep = step }
+            PreviewData.stage { [weak self] step in self?.apply(step) }
             return
         }
 
@@ -123,9 +130,17 @@ class HealthStore {
             )
 
             DispatchQueue.main.async {
-                self?.currentStep = step
+                self?.apply(step)
             }
         }
+    }
+
+    /// One place for a new count to land, so the goal days and the widgets
+    /// see every reading the hero does.
+    private func apply(_ step: CurrentStep) {
+        currentStep = step
+        dailyTotals.raise(step.date, to: step.count)
+        WidgetBridge.publishToday(step.count)
     }
 
     func stopPedometerUpdates() {
@@ -147,6 +162,49 @@ class HealthStore {
         initializePodometer()
         await refreshAccess()
         try? await calculateSteps(days: loadedDays)
+        await loadGoalDays()
+    }
+
+    /// Reads a year of daily totals for the goal calendar, the streak and the
+    /// widgets, then hands them to the widgets.
+    ///
+    /// Kept apart from `steps`, which History resizes with its range picker:
+    /// the calendar must not shrink to a week because History was last on 1W.
+    func loadGoalDays() async {
+        let days = Self.goalDaysSpan
+        var totals: DailyTotals
+        if PreviewData.isEnabled {
+            totals = DailyTotals(PreviewData.history(days: days).map { ($0.date, $0.count) })
+        } else {
+            guard let healthStore,
+                  let rows = try? await Self.dailySteps(days: days, from: healthStore) else { return }
+            totals = DailyTotals(rows)
+        }
+        totals.raise(currentStep.date, to: currentStep.count)
+        dailyTotals = totals
+        WidgetBridge.publishTotals(totals)
+    }
+
+    /// Health's step total per local day for the last `days` days, oldest
+    /// first, skipping days without steps.
+    private static func dailySteps(days: Int, from healthStore: HKHealthStore) async throws -> [(date: Date, count: Int)] {
+        let calendar = Calendar.current
+        let endDate = Date()
+        let startOfToday = calendar.startOfDay(for: endDate)
+        guard let startDate = calendar.date(byAdding: .day, value: -(days - 1), to: startOfToday) else { return [] }
+        let predicate = HKSamplePredicate.quantitySample(
+            type: HKQuantityType(.stepCount),
+            predicate: HKQuery.predicateForSamples(withStart: startDate, end: endDate))
+        let query = HKStatisticsCollectionQueryDescriptor(predicate: predicate, options: .cumulativeSum,
+                                                          anchorDate: startOfToday,
+                                                          intervalComponents: DateComponents(day: 1))
+        let collection = try await query.result(for: healthStore)
+        var rows: [(date: Date, count: Int)] = []
+        collection.enumerateStatistics(from: startDate, to: endDate) { statistics, _ in
+            let count = Int(statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0)
+            if count > 0 { rows.append((statistics.startDate, count)) }
+        }
+        return rows
     }
 
     /// - Parameter days: how far back to read. The History screen's range
@@ -159,7 +217,7 @@ class HealthStore {
         // Neither a pedometer nor Health samples exist on the simulator, so a
         // screenshot or preview run serves fixtures instead. See `PreviewData`.
         if PreviewData.isEnabled {
-            PreviewData.stage { [weak self] step in self?.currentStep = step }
+            PreviewData.stage { [weak self] step in self?.apply(step) }
             steps = PreviewData.history(days: days)
             return
         }

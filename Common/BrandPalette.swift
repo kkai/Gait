@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Semantic colour roles, layered over the generated asset-catalog symbols.
 ///
-/// The values live in `Assets.xcassets/Brand/` because the catalog is the only
+/// The values live in `Common/Palette.xcassets/Brand/` because the catalog is the only
 /// mechanism that declares light and dark variants declaratively, and the
 /// project already generates type-safe Swift symbols from it. This enum names
 /// the *roles* and holds the one thing a catalog cannot express: gradients.

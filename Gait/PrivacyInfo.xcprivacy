@@ -20,7 +20,8 @@
 
 	<!--
 	  Required-reason APIs. Only UserDefaults qualifies: the daily step goal is
-	  stored with @AppStorage. CoreMotion and HealthKit are privacy-sensitive but
+	  stored with @AppStorage, and from 3.2 / 2.2 the goal and the last counts
+	  go through the App Group's defaults so the widgets can read them. CoreMotion and HealthKit are privacy-sensitive but
 	  are governed by their usage-description strings, not by this list.
 
 	  The key below is NSPrivacyAccessedAPITypeReasons, with the word "Type" in
@@ -38,6 +39,8 @@
 			<array>
 				<!-- CA92.1: read and write only this app's own settings. -->
 				<string>CA92.1</string>
+				<!-- 1C8F.1: the App Group shared with this app's own widgets. -->
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>

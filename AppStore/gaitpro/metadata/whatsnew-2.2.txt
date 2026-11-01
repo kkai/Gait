@@ -1,0 +1,8 @@
+NEW
+- Goal days. A month calendar on Today marks the days you reached your goal, with your current and best streak.
+- Widgets: today's trail, your week with your streak, and your streak on its own. The count and the streak also fit on the Lock Screen.
+- A new goal setting: common goals one tap away, a slider for anything in between, an exact number, and a suggestion a little above your average for the last 30 days.
+- Before Health asks for access, Gait Pro now says what it will read and that it never writes anything.
+
+FIXED
+- This week now shows every day, including days without steps. It used to close up around them, so six bars could pass for a week.

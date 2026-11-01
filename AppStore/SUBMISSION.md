@@ -1,5 +1,31 @@
 # Gait and Gait Pro — submission runbook
 
+## Next release: Gait 3.2 (6) and Gait Pro 2.2 (5) (branch `release-3.2`, built 2026-11-01, not uploaded)
+
+Widgets, and for Pro goal days, a new goal picker and a Health primer. Built on
+3.1 / 2.1, which are not submitted yet: either ship 3.1 / 2.1 first and these
+after, or skip them and submit 3.2 / 2.2 with both What's New texts merged.
+What's New drafts: `gait/metadata/whatsnew-3.2.txt`, `gaitpro/metadata/whatsnew-2.2.txt`.
+
+- **App Groups** (created in the portal 2026-11-01): `group.de.kaikunze.Gait`
+  for Gait and its widget, `group.de.kaikunze.GaitPro` for Gait Pro and its
+  widget. Separate on purpose: the apps never read each other's numbers.
+- **Widget App IDs** (API, APP_GROUPS on): `de.kaikunze.Gait.Widgets`
+  `8YCRXHH8R4`, `de.kaikunze.Gait-Pro.Widgets` `48BF89QCZW`. APP_GROUPS also
+  enabled on Gait `UW5C8YTLKV` and Gait Pro `F29D5A2N5V`. The API cannot pick
+  which group an App ID uses; that was ticked in the portal. Without it the
+  archive fails with a misleading "Authentication failed".
+- `build/3.2-6/archive.sh` archives and exports both (no upload); it reads the
+  key from `studio/appstoreconnect/credentials.txt`. Checked on the export:
+  each extension carries its app's group, Gait has no HealthKit, both widget
+  manifests pass `verify_privacy.py` (they declare `1C8F.1`; the apps declare
+  `CA92.1` and `1C8F.1`). Re-archive before uploading: code changed after it.
+- App Privacy needs no change: the group defaults hold the goal, today's count
+  and (Pro) one step total per day, all on the device.
+- Device checks the simulator cannot do: the widget's own pedometer query (it
+  falls back to the app's last count if the system refuses it), the Lock
+  Screen widgets, the Health primer leading into the real sheet.
+
 ## Current release: Gait 3.1 (5) and Gait Pro 2.1 (4) (builds attached 2026-10-31, NOT submitted)
 
 The trail update: the trail walks in on open, a goal-reached moment (wave, gate

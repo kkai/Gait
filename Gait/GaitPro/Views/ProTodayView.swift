@@ -20,7 +20,7 @@ struct ProTodayView: View {
     @Environment(HealthStore.self) private var healthStore
     @Environment(\.openURL) private var openURL
 
-    @AppStorage(GoalDefaults.key) private var dailyStepGoal = GoalDefaults.defaultGoal
+    @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
     @State private var showingSettings = false
 
     private var step: CurrentStep { healthStore.currentStep }
@@ -37,6 +37,9 @@ struct ProTodayView: View {
                             metrics
                         }
                         week
+                        if !healthStore.dailyTotals.isEmpty {
+                            goalDays
+                        }
                     }
                     .padding(.horizontal, BrandMetrics.s5)
                     .padding(.bottom, BrandMetrics.s7)
@@ -138,7 +141,7 @@ struct ProTodayView: View {
                 .foregroundStyle(.primary)
 
             if !healthStore.steps.isEmpty {
-                WeekStrip(steps: Array(healthStore.steps.suffix(7)), goal: dailyStepGoal)
+                WeekStripView(days: weekDays, goal: dailyStepGoal)
                     .frame(height: 96)
             } else {
                 weekEmpty
@@ -147,6 +150,23 @@ struct ProTodayView: View {
         .padding(BrandMetrics.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()
+    }
+
+    /// The last seven days, a zero for each day Health has no steps for, and
+    /// today raised to the pedometer's count so the bar matches the hero.
+    private var weekDays: [(date: Date, count: Int)] {
+        var totals = DailyTotals(healthStore.steps.map { ($0.date, $0.count) })
+        totals.raise(step.date, to: step.count)
+        return totals.days(7)
+    }
+
+    // MARK: - Goal days
+
+    private var goalDays: some View {
+        GoalCalendarView(totals: healthStore.dailyTotals, goal: dailyStepGoal)
+            .padding(BrandMetrics.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .brandCard()
     }
 
     /// Why there is no week to draw, which is one of three quite different
@@ -166,6 +186,7 @@ struct ProTodayView: View {
                     Task {
                         await healthStore.requestAuthorization()
                         try? await healthStore.calculateSteps(days: healthStore.loadedDays)
+                        await healthStore.loadGoalDays()
                     }
                 }
                 .font(BrandType.metricLabel)
@@ -189,46 +210,6 @@ struct ProTodayView: View {
             .font(BrandType.metricLabel)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-/// Seven capsules, one per day, height proportional to steps.
-///
-/// Fed `suffix(7)` deliberately: `HealthStore.steps` is shared with the History
-/// tab, which can now load up to a year into it, and this strip would otherwise
-/// try to draw 365 capsules across a card.
-private struct WeekStrip: View {
-    var steps: [Step]
-    var goal: Int
-
-    private var peak: Int {
-        max(goal, steps.map(\.count).max() ?? goal)
-    }
-
-    var body: some View {
-        HStack(alignment: .bottom, spacing: BrandMetrics.s2) {
-            ForEach(steps) { day in
-                VStack(spacing: BrandMetrics.s1) {
-                    GeometryReader { proxy in
-                        let fraction = peak > 0 ? Double(day.count) / Double(peak) : 0
-                        VStack {
-                            Spacer(minLength: 0)
-                            Capsule()
-                                .fill(day.count >= goal
-                                      ? BrandPalette.chartBar
-                                      : BrandPalette.chartBarMuted)
-                                .frame(height: max(4, proxy.size.height * fraction))
-                        }
-                    }
-                    Text(day.date.formatted(.dateTime.weekday(.narrow)))
-                        .font(BrandType.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide)))
-                .accessibilityValue("\(day.count.formatted()) steps")
-            }
-        }
     }
 }
 

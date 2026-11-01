@@ -70,7 +70,7 @@ class CoreMotionStore {
         // The simulator has no pedometer, so a screenshot or preview run serves
         // fixtures instead. See `PreviewData`.
         if PreviewData.isEnabled {
-            PreviewData.stage { [weak self] step in self?.currentStep = step }
+            PreviewData.stage { [weak self] step in self?.apply(step) }
             return
         }
 
@@ -112,9 +112,16 @@ class CoreMotionStore {
             )
 
             DispatchQueue.main.async {
-                self?.currentStep = step
+                self?.apply(step)
             }
         }
+    }
+
+    /// Shows a new count and hands it to the widgets, which cannot run a
+    /// pedometer session of their own.
+    private func apply(_ step: CurrentStep) {
+        currentStep = step
+        WidgetBridge.publishToday(step.count)
     }
 
     func stopPedometerUpdates() {

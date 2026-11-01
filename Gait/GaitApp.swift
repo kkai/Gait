@@ -9,6 +9,13 @@ import SwiftUI
 
 @main
 struct GaitApp: App {
+
+    init() {
+        // 3.1 kept the goal in the app's own defaults, which the widgets
+        // cannot read.
+        SharedStore.migrateGoal()
+    }
+
     var body: some Scene {
         WindowGroup {
             #if DEBUG

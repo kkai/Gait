@@ -25,7 +25,7 @@ import SwiftUI
 struct HistoryView: View {
 
     @Environment(HealthStore.self) private var healthStore
-    @AppStorage(GoalDefaults.key) private var dailyStepGoal = GoalDefaults.defaultGoal
+    @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
 
     @State private var range: Range = .initialFromLaunchArguments
 

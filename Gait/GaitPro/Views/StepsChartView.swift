@@ -27,7 +27,7 @@ struct StepsChartView: View {
 
     let steps: [Step]
 
-    @AppStorage(GoalDefaults.key) private var dailyStepGoal = GoalDefaults.defaultGoal
+    @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
 
     private var chartSteps: [Step] {
         steps.sorted { $0.date < $1.date }

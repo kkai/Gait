@@ -11,7 +11,7 @@ struct ContentView: View {
     @State private var motionStore = CoreMotionStore()
     @State private var showingPayment = false
 
-    @AppStorage(GoalDefaults.key) private var dailyStepGoal = GoalDefaults.defaultGoal
+    @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
 
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -53,6 +53,7 @@ struct ContentView: View {
             if PreviewData.scene == "tipjar" { showingPayment = true }
         }
         .sheet(isPresented: $showingPayment) { PaymentView() }
+        .onChange(of: dailyStepGoal) { WidgetBridge.reload() }
     }
 
     // MARK: - Wordmark

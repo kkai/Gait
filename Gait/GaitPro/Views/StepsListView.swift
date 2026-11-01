@@ -25,7 +25,7 @@ struct StepsListView: View {
     /// inside a card, which is a list nobody scrolls and a lot of layout.
     var limit: Int = 14
 
-    @AppStorage(GoalDefaults.key) private var dailyStepGoal = GoalDefaults.defaultGoal
+    @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
 
     private var ordered: [Step] {
         Array(steps.sorted { $0.date > $1.date }.prefix(limit))

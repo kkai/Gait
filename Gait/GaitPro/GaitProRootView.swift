@@ -30,6 +30,10 @@ struct GaitProRootView: View {
     /// sessions for one app.
     @State private var healthStore = HealthStore()
     @State private var selection: ProTab = .initialFromLaunchArguments
+    @State private var showingPrimer = false
+    /// Set by Not Now, so the primer does not come back on every launch. The
+    /// Allow buttons on Today and Mobility still ask, and say why themselves.
+    @AppStorage("healthPrimerDeclined") private var primerDeclined = false
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -66,11 +70,28 @@ struct GaitProRootView: View {
         .brandMinimizingTabBar()
         .environment(healthStore)
         .task {
+            healthStore.initializePodometer()
             // Also sets `access`, which Today and Mobility read for their
             // empty states.
-            await healthStore.requestAuthorization()
-            healthStore.initializePodometer()
-            try? await healthStore.calculateSteps()
+            await healthStore.refreshAccess()
+            if (healthStore.access == .notAsked && !primerDeclined) || PreviewData.scene == "primer" {
+                showingPrimer = true
+            } else {
+                await loadHistory()
+            }
+        }
+        .fullScreenCover(isPresented: $showingPrimer) {
+            HealthPrimerView {
+                showingPrimer = false
+                Task {
+                    await healthStore.requestAuthorization()
+                    await loadHistory()
+                }
+            } onNotNow: {
+                primerDeclined = true
+                showingPrimer = false
+                Task { await loadHistory() }
+            }
         }
         // See the same hook in `ContentView`: the pedometer's start date is
         // fixed when it starts, so a session left open past midnight has to be
@@ -79,6 +100,14 @@ struct GaitProRootView: View {
             guard phase == .active else { return }
             Task { await healthStore.refreshToday() }
         }
+    }
+
+    /// The week, then the year behind the goal calendar. Neither shows a sheet:
+    /// an answered request returns at once, and an unanswered one is the
+    /// primer's to ask.
+    private func loadHistory() async {
+        try? await healthStore.calculateSteps()
+        await healthStore.loadGoalDays()
     }
 }
 

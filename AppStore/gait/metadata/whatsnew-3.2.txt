@@ -1,0 +1,5 @@
+NEW
+- A Home Screen widget: today's count and the footprint trail toward your goal.
+- Lock Screen widgets: your count against your goal, as a line of text, a ring or a bar.
+
+The widgets count with the same motion sensor as the app. Still no Health access and no account.
