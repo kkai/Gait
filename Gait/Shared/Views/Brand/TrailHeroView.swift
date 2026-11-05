@@ -32,6 +32,10 @@ struct TrailHeroView<Accessory: View>: View {
     /// Shown under the numeral while the count is zero. The free app has three
     /// different reasons for an empty trail, so the caller words it.
     var emptySubtitle: String
+    /// Bumped by the caller to walk the trail in again, which is what pull to
+    /// refresh is for on a screen whose number is already live. The value
+    /// itself means nothing; only a change does.
+    var replay: Int = 0
     /// Anything the caller needs under the subtitle, such as the free app's
     /// Open Settings button.
     @ViewBuilder var accessory: Accessory
@@ -78,6 +82,9 @@ struct TrailHeroView<Accessory: View>: View {
         }
         .onChange(of: scenePhase) { _, phase in
             phaseChanged(to: phase)
+        }
+        .onChange(of: replay) { _, _ in
+            if stepCount > 0 { replayWalkIn() }
         }
     }
 
@@ -180,20 +187,26 @@ struct TrailHeroView<Accessory: View>: View {
                   Date.now.timeIntervalSince(leftAt) > CelebrationDefaults.replayAfter,
                   stepCount > 0 else { return }
 
-            hasWalkedIn = false
-            var snap = Transaction()
-            snap.disablesAnimations = true
-            withTransaction(snap) { displayedCount = 0 }
-
-            // The empty trail has to reach the screen before the fill starts.
-            // Set in the same update, SwiftUI would animate from wherever the
-            // trail already was and the reset would never be seen.
-            Task {
-                try? await Task.sleep(for: .milliseconds(60))
-                if !hasWalkedIn { walkIn(to: stepCount) }
-            }
+            replayWalkIn()
         default:
             break
+        }
+    }
+
+    /// Empties the trail and walks it in again. Shared by the return from the
+    /// background and by pull to refresh.
+    private func replayWalkIn() {
+        hasWalkedIn = false
+        var snap = Transaction()
+        snap.disablesAnimations = true
+        withTransaction(snap) { displayedCount = 0 }
+
+        // The empty trail has to reach the screen before the fill starts.
+        // Set in the same update, SwiftUI would animate from wherever the
+        // trail already was and the reset would never be seen.
+        Task {
+            try? await Task.sleep(for: .milliseconds(60))
+            if !hasWalkedIn { walkIn(to: stepCount) }
         }
     }
 
@@ -242,8 +255,8 @@ struct TrailHeroView<Accessory: View>: View {
 }
 
 extension TrailHeroView where Accessory == EmptyView {
-    init(stepCount: Int, goal: Int, emptySubtitle: String) {
-        self.init(stepCount: stepCount, goal: goal, emptySubtitle: emptySubtitle) { EmptyView() }
+    init(stepCount: Int, goal: Int, emptySubtitle: String, replay: Int = 0) {
+        self.init(stepCount: stepCount, goal: goal, emptySubtitle: emptySubtitle, replay: replay) { EmptyView() }
     }
 }
 

@@ -22,6 +22,8 @@ struct ProTodayView: View {
 
     @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
     @State private var showingSettings = false
+    /// Counts pulls to refresh, so the hero can walk the trail in again.
+    @State private var heroReplay = 0
 
     private var step: CurrentStep { healthStore.currentStep }
 
@@ -47,7 +49,12 @@ struct ProTodayView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .scrollContentBackground(.hidden)
-                .refreshable { await healthStore.refreshToday() }
+                // See `ContentView`: the pull reloads, then the trail walks in
+                // again so the gesture is seen to do something.
+                .refreshable {
+                    await healthStore.refreshToday()
+                    heroReplay += 1
+                }
             }
             .navigationTitle("Gait Pro")
             .brandClearNavigationBar()
@@ -73,7 +80,8 @@ struct ProTodayView: View {
     private var hero: some View {
         TrailHeroView(stepCount: step.count,
                       goal: dailyStepGoal,
-                      emptySubtitle: emptySubtitle) {
+                      emptySubtitle: emptySubtitle,
+                      replay: heroReplay) {
             if healthStore.motionAvailability == .needsPermission {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {

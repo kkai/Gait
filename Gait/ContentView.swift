@@ -11,6 +11,8 @@ struct ContentView: View {
     @State private var motionStore = CoreMotionStore()
     @State private var history = MotionHistory()
     @State private var showingPayment = false
+    /// Counts pulls to refresh, so the hero can walk the trail in again.
+    @State private var heroReplay = 0
 
     @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
 
@@ -55,9 +57,13 @@ struct ContentView: View {
             }
             .scrollContentBackground(.hidden)
         }
+        // Reloads the numbers, then walks the trail in again: the pull is the
+        // user asking to see the day retraced, and a count that was live all
+        // along has nothing else to show for it.
         .refreshable {
             motionStore.initializePodometer()
             await history.refresh(force: true)
+            heroReplay += 1
         }
         // Coming back to the foreground restarts the count from today's
         // midnight. Without this an app left open overnight kept adding to
@@ -93,7 +99,8 @@ struct ContentView: View {
     private var hero: some View {
         TrailHeroView(stepCount: step.count,
                       goal: dailyStepGoal,
-                      emptySubtitle: emptySubtitle) {
+                      emptySubtitle: emptySubtitle,
+                      replay: heroReplay) {
             if motionStore.availability == .needsPermission {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
