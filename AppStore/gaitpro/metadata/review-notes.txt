@@ -26,3 +26,7 @@ Mobility metrics only populate after the user has walked on flat ground with the
 WITHOUT HEALTH
 
 On devices without Health (Apple silicon Macs) every mobility card reads "Not available on this device"; no sample or placeholder values are shown. Before Health access is granted, Today and Mobility show an Allow Health Access button.
+
+WIDGETS AND GOAL DAYS (2.2)
+
+The widgets read today's count and one step total per day from the app through an App Group; no mobility measurement is ever written there. The goal-days calendar and streaks are counted from daily step totals only. Before the Health permission sheet, the app shows its own screen saying what it will read and that it never writes to Health.

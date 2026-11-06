@@ -7,3 +7,7 @@ The only permission requested is Motion and Fitness, which is what supplies the 
 The tip jar is one consumable in-app purchase ("Coffee"). It unlocks nothing. Nothing in the app is gated behind it, and the app behaves identically whether or not it is bought.
 
 To see the app populated on a device that has not been walked with, walk a short distance with the phone in a pocket, or open the app after any normal use. On a fresh device with no motion history the app shows an empty trail and a prompt to take a few steps, which is expected.
+
+WIDGETS AND HISTORY (3.2)
+
+The Home Screen and Lock Screen widgets read today's count from the app through an App Group, and ask the device pedometer directly when the system allows it. The "last seven days" card and "same time yesterday" line are read from the device pedometer's own history, which iOS keeps for about a week. Still no HealthKit entitlement, no network and no account.

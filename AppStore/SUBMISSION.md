@@ -1,40 +1,39 @@
 # Gait and Gait Pro — submission runbook
 
-## Next release: Gait 3.2 (6) and Gait Pro 2.2 (5) (branch `gait-3.3-free`, in TestFlight 2026-11-01)
+## Current release: Gait 3.2 (7) and Gait Pro 2.2 (6), SUBMITTED 2026-11-06
 
-**Uploaded 2026-11-01 from `gait-3.3-free`** (= `release-3.2` plus the free
-app's yesterday line, last seven days and brisk minutes). Builds VALID,
-IN_BETA_TESTING in each app's "Internal" group with What to Test set: Gait
-build `77e8aa94-fd73-4b52-b4cd-ea683550b93b`, Gait Pro build
-`bb161898-03dc-4c2b-8659-60761d466911`. No App Store version 3.2 / 2.2 exists
-yet. Gait Pro's bundle id is `de.kaikunze.Gait-Pro` (with the hyphen).
-What's New 3.2 still needs the three free features added.
+Both WAITING_FOR_REVIEW (Gait submitted 2026-11-05 23:55 UTC, Gait Pro about
+an hour later), release type **MANUAL** on both. Press Release in ASC after
+approval, or `POST appStoreVersionReleaseRequests` with the version id.
 
-Widgets, and for Pro goal days, a new goal picker and a Health primer. Built on
-3.1 / 2.1, which are not submitted yet: either ship 3.1 / 2.1 first and these
-after, or skip them and submit 3.2 / 2.2 with both What's New texts merged.
-What's New drafts: `gait/metadata/whatsnew-3.2.txt`, `gaitpro/metadata/whatsnew-2.2.txt`.
+| | Gait | Gait Pro |
+|---|---|---|
+| Version | 3.2 (renamed from the 3.1 draft), id `fc4a1492-afad-45f6-b3fd-6b655e4215dc` | 2.2 (renamed from 2.1), id `26640b6f-1c81-4453-903b-668eeb4cd586` |
+| Build | **7**, id `143e3912-ba56-499a-bd5a-b0a17a1ca8d7` | **6**, id `a2b44050-4385-40c9-8f3b-2ec8ca4edadd` |
+| Review submission | `4a55b50c-16fb-4dfd-91ff-0ea0f9068159` | `2b7a72d5-ef8e-4609-8006-264ba9392428` |
+| Branch | `gait-3.3-free` at e080ae8 (local only; the repo's `main` is behind) | same |
 
-- **App Groups** (created in the portal 2026-11-01): `group.de.kaikunze.Gait`
-  for Gait and its widget, `group.de.kaikunze.GaitPro` for Gait Pro and its
-  widget. Separate on purpose: the apps never read each other's numbers.
-- **Widget App IDs** (API, APP_GROUPS on): `de.kaikunze.Gait.Widgets`
-  `8YCRXHH8R4`, `de.kaikunze.Gait-Pro.Widgets` `48BF89QCZW`. APP_GROUPS also
-  enabled on Gait `UW5C8YTLKV` and Gait Pro `F29D5A2N5V`. The API cannot pick
-  which group an App ID uses; that was ticked in the portal. Without it the
-  archive fails with a misleading "Authentication failed".
-- `build/3.2-6/archive.sh` archives and exports both (no upload); it reads the
-  key from `studio/appstoreconnect/credentials.txt`. Checked on the export:
-  each extension carries its app's group, Gait has no HealthKit, both widget
-  manifests pass `verify_privacy.py` (they declare `1C8F.1`; the apps declare
-  `CA92.1` and `1C8F.1`). Re-archive before uploading: code changed after it.
-- App Privacy needs no change: the group defaults hold the goal, today's count
-  and (Pro) one step total per day, all on the device.
-- Device checks the simulator cannot do: the widget's own pedometer query (it
-  falls back to the app's last count if the system refuses it), the Lock
-  Screen widgets, the Health primer leading into the real sheet.
+What shipped: everything in 3.1 / 2.1 below (never submitted; its versions
+were renamed rather than recreated, so metadata, review detail and age rating
+carried over), plus widgets, Pro goal days / goal picker / Health primer, the
+free app's yesterday line, last seven days and brisk minutes, and (build 7 / 6)
+pull to refresh replaying the trail walk-in. What's New merged from
+`gait/metadata/whatsnew.txt` and `gaitpro/metadata/whatsnew.txt`; review
+notes gained a WIDGETS section each; screenshots recaptured
+(`capture_screenshots.py`, 4+4 and 6+6) and uploaded with AppShip `--replace`.
 
-## Current release: Gait 3.1 (5) and Gait Pro 2.1 (4) (builds attached 2026-10-31, NOT submitted)
+Traps met this round: AppShip's upload leaves assets in `UPLOAD_COMPLETE`, and
+`POST reviewSubmissionItems` 409s with `ASSET_IN_POST_PROCESSING.APP_SCREENSHOT`
+until every one reads `COMPLETE`, which took Apple over an hour for 20 images.
+Create the submission, then retry the item POST on a timer rather than waiting
+by hand. `simctl recordVideo` did not catch an idb swipe; screenshots taken
+during the swipe did. `devicectl device process launch` needs `--` before app
+arguments.
+
+Next: the repo's `main` must be fast-forwarded to `gait-3.3-free` and pushed
+once the review is through.
+
+## Previous staging: Gait 3.1 (5) and Gait Pro 2.1 (4) (never submitted; folded into 3.2 / 2.2)
 
 The trail update: the trail walks in on open, a goal-reached moment (wave, gate
 swell, one success haptic, once a day), the pedometer restarting at midnight and
