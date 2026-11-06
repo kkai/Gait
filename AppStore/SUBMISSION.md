@@ -2,8 +2,8 @@
 
 ## Current release: Gait 3.2 (7) and Gait Pro 2.2 (6), SUBMITTED 2026-11-06
 
-Both WAITING_FOR_REVIEW (Gait submitted 2026-11-05 23:55 UTC, Gait Pro about
-an hour later), release type **MANUAL** on both. Press Release in ASC after
+Both WAITING_FOR_REVIEW (Gait submitted 2026-11-05 23:55 UTC, Gait Pro 00:06 UTC
+the next morning), release type **MANUAL** on both. Press Release in ASC after
 approval, or `POST appStoreVersionReleaseRequests` with the version id.
 
 | | Gait | Gait Pro |
