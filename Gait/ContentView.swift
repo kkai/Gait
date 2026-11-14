@@ -10,6 +10,7 @@ struct ContentView: View {
 
     @State private var motionStore = CoreMotionStore()
     @State private var history = MotionHistory()
+    @State private var walk = WalkSession()
     @State private var showingPayment = false
     /// Counts pulls to refresh, so the hero can walk the trail in again.
     @State private var heroReplay = 0
@@ -43,6 +44,7 @@ struct ContentView: View {
                             }
                         }
                     }
+                    WalkCardView(session: walk)
                     if !history.pastDays.isEmpty {
                         week
                     }
@@ -82,6 +84,24 @@ struct ContentView: View {
             if PreviewData.scene == "tipjar" { showingPayment = true }
         }
         .sheet(isPresented: $showingPayment) { PaymentView() }
+        .walkSessionCover(walk) {
+            // The one thing a walk summary can honestly point at: Health
+            // measures how fast you walk, and only Pro reads it.
+            Link(destination: URL(string: "itms-apps://apps.apple.com/app/gait-pro/id6502754730")!) {
+                // Ink, not periwinkle: brand colour on the pale sky fails
+                // contrast for text this size (see CLAUDE.md).
+                Label {
+                    Text("See how your walking speed changes over weeks in Gait Pro")
+                        .underline()
+                        .foregroundStyle(BrandPalette.ink)
+                } icon: {
+                    Image(systemName: "speedometer")
+                        .foregroundStyle(BrandPalette.mark)
+                }
+                .font(BrandType.metricLabel)
+                .multilineTextAlignment(.leading)
+            }
+        }
         .onChange(of: dailyStepGoal) { WidgetBridge.reload() }
     }
 

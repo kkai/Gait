@@ -28,6 +28,7 @@ struct HistoryView: View {
     @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
 
     @State private var range: Range = .initialFromLaunchArguments
+    @State private var walks: [WalkRecord] = []
 
     enum Range: String, CaseIterable, Identifiable {
         case week = "7D"
@@ -89,6 +90,12 @@ struct HistoryView: View {
                                 .padding(BrandMetrics.s4)
                                 .brandCard()
                         }
+
+                        if !walks.isEmpty {
+                            WalksListView(walks: walks)
+                                .padding(BrandMetrics.s4)
+                                .brandCard()
+                        }
                     }
                     .padding(.horizontal, BrandMetrics.s5)
                     .padding(.bottom, BrandMetrics.s7)
@@ -115,8 +122,63 @@ struct HistoryView: View {
             .task(id: range) {
                 try? await healthStore.calculateSteps(days: range.days)
             }
+            .onAppear { walks = WalkLog.records() }
         }
         .environment(\.brandVariant, .pro)
+    }
+}
+
+/// Every guided walk Pro has kept, newest first; each opens its summary.
+struct WalksListView: View {
+    var walks: [WalkRecord]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: BrandMetrics.s3) {
+            Text("Walks")
+                .font(BrandType.sectionTitle)
+                .foregroundStyle(.primary)
+            ForEach(walks) { walk in
+                NavigationLink {
+                    ZStack {
+                        SkyBackgroundView()
+                        ScrollView {
+                            WalkSummaryContent(record: walk)
+                                .padding(BrandMetrics.s5)
+                                .frame(maxWidth: BrandMetrics.contentMaxWidth, alignment: .leading)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .navigationTitle(walk.start.formatted(date: .abbreviated, time: .omitted))
+                    .navigationBarTitleDisplayMode(.inline)
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(walk.plan.title) · \(walk.minutes) min")
+                                .font(BrandType.metricLabel)
+                                .foregroundStyle(.primary)
+                            Text(walk.start.formatted(date: .abbreviated, time: .shortened))
+                                .font(BrandType.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text("\(walk.steps.formatted()) steps")
+                                .font(BrandType.metricLabel.monospacedDigit())
+                                .foregroundStyle(.primary)
+                            Text("\(walk.minutesAtCadence) min at \(WalkPlan.briskCadence)+")
+                                .font(BrandType.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

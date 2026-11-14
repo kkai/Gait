@@ -72,24 +72,6 @@ struct MobilitySparklineView: View {
     }
 }
 
-extension MobilityMetric {
-
-    /// Apple's published minimum detectable change, in this metric's HealthKit
-    /// unit, from its own validation of these measurements against a pressure
-    /// mat. Movement smaller than this is not distinguishable from noise.
-    ///
-    /// `nil` where Apple published no figure, in which case no band is drawn
-    /// rather than one being invented.
-    var minimumDetectableChange: Double? {
-        switch self {
-        case .walkingSpeed: 0.14          // m/s
-        case .stepLength: 0.08            // m
-        case .doubleSupport: 0.032        // fraction, about 3.2 percentage points
-        case .asymmetry, .steadiness, .sixMinuteWalk, .stairAscent, .stairDescent: nil
-        }
-    }
-}
-
 #Preview {
     ZStack {
         SkyBackgroundView()

@@ -25,6 +25,8 @@ import Observation
 final class MobilityStore {
 
     private(set) var states: [MobilityMetric: MetricState] = [:]
+    /// "Your usual" per metric, where there is enough history for one.
+    private(set) var baselines: [MobilityMetric: MobilityBaseline] = [:]
     private(set) var isLoading = false
     /// Whether Health exists here and whether its sheet has been answered.
     private(set) var access: HealthAccess = .asked
@@ -34,6 +36,8 @@ final class MobilityStore {
 
     /// How far back each card's sparkline reaches.
     static let window = 30
+    /// How far back the store reads: enough for a baseline's usual window.
+    static let historyDays = MobilityBaseline.daysNeeded
 
     init(source: MobilityDataSource? = nil, healthStore: HKHealthStore? = nil) {
         if let source {
@@ -76,15 +80,43 @@ final class MobilityStore {
 
         for metric in MobilityMetric.allCases {
             do {
-                var state = try await source.series(for: metric, days: Self.window)
+                var state = try await source.series(for: metric, days: Self.historyDays)
                 if state.isCollecting, notAsked {
                     state = .notAsked
+                }
+                if let series = state.series {
+                    baselines[metric] = MobilityBaseline.compute(metric: metric, samples: series.samples)
+                    state = .ready(series.lastDays(Self.window))
+                } else {
+                    baselines[metric] = nil
                 }
                 states[metric] = state
             } catch {
                 states[metric] = .collecting
+                baselines[metric] = nil
             }
         }
+        hasLoaded = true
+    }
+
+    /// Whether `load()` has finished at least once.
+    private(set) var hasLoaded = false
+
+    func baseline(for metric: MobilityMetric) -> MobilityBaseline? {
+        baselines[metric]
+    }
+
+    /// Changes past the measurement's noise, in dashboard order.
+    var changes: [MobilityBaseline] {
+        MobilityMetric.allCases.compactMap { baselines[$0] }
+            .filter { $0.verdict == .higher || $0.verdict == .lower }
+    }
+
+    /// The metrics a verdict could be given for that have a baseline at all,
+    /// so "nothing changed" is only said when something was actually checked.
+    var checkedMetrics: [MobilityBaseline] {
+        MobilityMetric.allCases.compactMap { baselines[$0] }
+            .filter { MobilityBaseline.makesCall(for: $0.metric) }
     }
 
     func state(for metric: MobilityMetric) -> MetricState {

@@ -14,6 +14,9 @@ struct GaitApp: App {
         // 3.1 kept the goal in the app's own defaults, which the widgets
         // cannot read.
         SharedStore.migrateGoal()
+        // Before any notification can arrive: walk cues are swallowed while
+        // the app is open, and a tapped weekly note has to find its screen.
+        NotificationRelay.shared.install()
     }
 
     var body: some Scene {

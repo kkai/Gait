@@ -31,6 +31,15 @@ nonisolated struct MobilitySeries: Equatable, Sendable {
 
     var latest: MobilitySample? { samples.last }
 
+    /// The samples from the last `days` days, which is what a sparkline draws
+    /// when the store has read further back for a baseline.
+    func lastDays(_ days: Int, now: Date = .now, calendar: Calendar = .current) -> MobilitySeries {
+        guard let cutoff = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now)) else {
+            return self
+        }
+        return MobilitySeries(metric: metric, samples: samples.filter { $0.date >= cutoff })
+    }
+
     var average: Double? {
         guard !samples.isEmpty else { return nil }
         return samples.reduce(0) { $0 + $1.value } / Double(samples.count)

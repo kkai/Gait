@@ -20,7 +20,7 @@ import SwiftUI
 /// See `MobilityGroup`.
 struct MobilityDashboardView: View {
 
-    @State private var store = MobilityStore()
+    @Environment(MobilityStore.self) private var store
     @Environment(HealthStore.self) private var healthStore
 
     var body: some View {
@@ -32,6 +32,9 @@ struct MobilityDashboardView: View {
                     VStack(alignment: .leading, spacing: BrandMetrics.s6) {
                         intro
                         accessNotice
+                        if store.access == .asked, store.hasLoaded {
+                            UsualRangeCard(store: store)
+                        }
 
                         ForEach(MobilityGroup.allCases) { group in
                             MobilityGroupView(group: group, store: store)
@@ -124,7 +127,9 @@ struct MobilityGroupView: View {
 
             VStack(spacing: BrandMetrics.s3) {
                 ForEach(group.metrics) { metric in
-                    MobilityMetricCardView(metric: metric, state: store.state(for: metric))
+                    MobilityMetricCardView(metric: metric,
+                                           state: store.state(for: metric),
+                                           baseline: store.baseline(for: metric))
                 }
             }
 
@@ -185,6 +190,7 @@ struct MobilityMetricCardView: View {
 
     var metric: MobilityMetric
     var state: MetricState
+    var baseline: MobilityBaseline? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: BrandMetrics.s2) {
@@ -216,6 +222,10 @@ struct MobilityMetricCardView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .padding(.vertical, BrandMetrics.s1)
+            }
+
+            if let baseline {
+                BaselineLine(baseline: baseline)
             }
 
             if let note = noiseFloorNote {
@@ -264,7 +274,9 @@ struct MobilityMetricCardView: View {
     /// eventful. Phrased as a fact about the measurement, never about the
     /// reader's health.
     private var noiseFloorNote: String? {
-        guard let series = state.series,
+        // A baseline line already says whether the change is past the noise.
+        guard baseline == nil,
+              let series = state.series,
               let spread = series.range.map({ $0.high - $0.low }),
               let noise = metric.minimumDetectableChange,
               spread < noise else { return nil }
@@ -274,7 +286,9 @@ struct MobilityMetricCardView: View {
     /// The sparkline is a `Canvas` and invisible to VoiceOver, so whatever it
     /// shows has to be said in words.
     private var accessibilityValue: String {
-        guard let series = state.series, let latest = series.latest else {
+        // A baseline line already says whether the change is past the noise.
+        guard baseline == nil,
+              let series = state.series, let latest = series.latest else {
             return "No measurements yet"
         }
         var parts = [metric.format(latest.value)]
@@ -284,12 +298,93 @@ struct MobilityMetricCardView: View {
         if let average = series.average {
             parts.append("30-day average \(metric.format(average))")
         }
+        if let baseline {
+            parts.append("usual \(metric.format(baseline.usual)), last two weeks \(metric.format(baseline.lately))")
+            parts.append(baseline.sentence)
+        }
         return parts.joined(separator: ", ")
+    }
+}
+
+/// "Usual 1.21 m/s · last 2 weeks 1.27 m/s", and what that difference is.
+struct BaselineLine: View {
+    var baseline: MobilityBaseline
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: BrandMetrics.s1) {
+                if baseline.verdict == .higher || baseline.verdict == .lower {
+                    Image(systemName: baseline.verdict == .higher ? "arrow.up.right" : "arrow.down.right")
+                        .foregroundStyle(BrandPalette.mark)
+                        .accessibilityHidden(true)
+                }
+                Text("Usual \(baseline.metric.format(baseline.usual)) · last 2 weeks \(baseline.metric.format(baseline.lately))")
+                    .monospacedDigit()
+            }
+            .font(BrandType.caption.weight(.semibold))
+            .foregroundStyle(.primary)
+            Text(baseline.sentence)
+                .font(BrandType.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// The top of the dashboard: what moved past the noise lately, if anything.
+///
+/// Said only about metrics that were actually checked. With no baseline for
+/// any of them yet, the card says what it is waiting for instead of
+/// announcing that nothing changed.
+struct UsualRangeCard: View {
+    var store: MobilityStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: BrandMetrics.s2) {
+            Text("Compared with your usual")
+                .font(BrandType.sectionTitle)
+                .foregroundStyle(.primary)
+
+            if store.checkedMetrics.isEmpty {
+                Text("Gait Pro compares your last two weeks with the eight weeks before them. "
+                     + "That needs about ten weeks of walking speed and step length in Health.")
+                    .font(BrandType.metricLabel)
+                    .foregroundStyle(.secondary)
+            } else if store.changes.isEmpty {
+                Text("Nothing outside your usual range. Walking speed and step length are both "
+                     + "within what Health can measure reliably.")
+                    .font(BrandType.metricLabel)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(store.changes, id: \.metric) { change in
+                    Label {
+                        Text("\(change.metric.title): \(change.directionWord ?? "different") lately "
+                             + "(\(change.metric.format(change.usual)) → \(change.metric.format(change.lately)))")
+                            .monospacedDigit()
+                    } icon: {
+                        Image(systemName: change.verdict == .higher ? "arrow.up.right" : "arrow.down.right")
+                            .foregroundStyle(BrandPalette.mark)
+                    }
+                    .font(BrandType.metricLabel)
+                    .foregroundStyle(.primary)
+                }
+                Text("Past Apple's measurement noise. Many things move these, from shoes to a busy week; "
+                     + "talk to a doctor if a change worries you.")
+                    .font(BrandType.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(BrandMetrics.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .brandCard()
+        .accessibilityElement(children: .combine)
     }
 }
 
 #Preview {
     MobilityDashboardView()
         .environment(HealthStore())
+        .environment(MobilityStore())
 }
 #endif

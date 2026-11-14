@@ -30,3 +30,9 @@ On devices without Health (Apple silicon Macs) every mobility card reads "Not av
 WIDGETS AND GOAL DAYS (2.2)
 
 The widgets read today's count and one step total per day from the app through an App Group; no mobility measurement is ever written there. The goal-days calendar and streaks are counted from daily step totals only. Before the Health permission sheet, the app shows its own screen saying what it will read and that it never writes to Health.
+
+YOUR USUAL AND GUIDED WALKS (2.3)
+
+Each mobility card can show the user's own median for days 15 to 70 ago next to the median of the last 14 days. A change is called only for walking speed and step length, and only when the difference is at least Apple's published minimum detectable change for that measurement; the wording is neutral (faster/slower, longer/shorter) and compares the user only with themselves. There is no score, no threshold of the app's own and no risk statement, and the card repeats the advice to talk to a doctor.
+
+The optional weekly note is a repeating local notification with fixed text and no measurement in it. Guided walks use the CoreMotion pedometer and local notifications only, as in the free app; walk records hold steps, distance and minutes, never a Health value.

@@ -1,1 +1,1 @@
-pedometer,step counter,steps,walking,fitness,activity,tracker,daily steps,health,no ads
+pedometer,step counter,steps,walking,interval walking,brisk walk,activity,tracker,daily steps,no ads

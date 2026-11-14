@@ -18,12 +18,14 @@ import SwiftUI
 struct ProTodayView: View {
 
     @Environment(HealthStore.self) private var healthStore
+    @Environment(MobilityStore.self) private var mobilityStore
     @Environment(\.openURL) private var openURL
 
     @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
     @State private var showingSettings = false
     /// Counts pulls to refresh, so the hero can walk the trail in again.
     @State private var heroReplay = 0
+    @State private var walk = WalkSession()
 
     private var step: CurrentStep { healthStore.currentStep }
 
@@ -38,6 +40,7 @@ struct ProTodayView: View {
                         if step.count > 0 {
                             metrics
                         }
+                        WalkCardView(session: walk)
                         week
                         if !healthStore.dailyTotals.isEmpty {
                             goalDays
@@ -71,6 +74,7 @@ struct ProTodayView: View {
                 GoalSettingsView()
             }
         }
+        .walkSessionCover(walk) { usualSpeed }
         // Pro strokes its unearned prints, matching the stroked arc on its icon.
         .environment(\.brandVariant, .pro)
     }
@@ -107,6 +111,29 @@ struct ProTodayView: View {
             return "Gait Pro needs Motion & Fitness access to count today's steps"
         case .unsupported:
             return "This device cannot count steps"
+        }
+    }
+
+    // MARK: - Walk
+
+    /// Under a walk's summary: the reader's usual walking speed, from Health.
+    /// Health measures it during everyday walking, not this walk, so it is
+    /// labelled as the usual level rather than as this walk's result.
+    @ViewBuilder
+    private var usualSpeed: some View {
+        if let baseline = mobilityStore.baseline(for: .walkingSpeed) {
+            VStack(alignment: .leading, spacing: BrandMetrics.s1) {
+                Label("Your walking speed", systemImage: MobilityMetric.walkingSpeed.symbol)
+                    .font(BrandType.sectionTitle)
+                    .foregroundStyle(.primary)
+                BaselineLine(baseline: baseline)
+                Text("Measured by Health during everyday walking, not during this walk.")
+                    .font(BrandType.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(BrandMetrics.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .brandCard()
         }
     }
 
@@ -248,5 +275,6 @@ private struct ProMetricChip: View {
 #Preview {
     ProTodayView()
         .environment(HealthStore())
+        .environment(MobilityStore())
 }
 #endif

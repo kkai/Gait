@@ -1,16 +1,7 @@
 NEW
-- Goal days. A month calendar on Today marks the days you reached your goal, with your current and best streak.
-- Widgets: today's trail, your week with your streak, and your streak on its own. The count and the streak also fit on the Lock Screen.
-- A new goal setting: common goals one tap away, a slider for anything in between, an exact number, and a suggestion a little above your average for the last 30 days.
-- Before Health asks for access, Gait Pro now says what it will read and that it never writes anything.
-- Export your history as a CSV file from the History tab, for the range you have selected.
-- Opening the app retraces your day. The footprint trail walks in from the start and the count climbs with it. Pull down on Today to watch it again.
-- Reaching your goal now has a moment of its own: the trail ripples, the arc at the end swells, and your iPhone taps once. It happens once a day, when your steps cross the line.
-
-FIXED
-- This week now shows every day, including days without steps. It used to close up around them, so six bars could pass for a week.
-- Where Health is not available, such as on a Mac, Gait Pro now says so. It used to show sample values instead.
-- Today explains an empty count: Health not yet allowed, no data yet, or Motion turned off.
-- VoiceOver now reaches the Open Settings button.
-- Days in History now run midnight to midnight, so each one matches the total in the Health app. They used to start at whatever time you opened the app.
-- Left open overnight, the app kept adding to yesterday. It now starts the new day at midnight and catches up when you come back to it.
+- Your usual. Each walking measurement now shows your usual level (the eight weeks before last) next to your last two weeks.
+- Gait Pro calls a change only when it is larger than Apple's own figure for what Health can measure reliably. Walking speed and step length get a call; the rest show their numbers without one.
+- A card at the top of Mobility lists what moved past that line lately, or tells you that nothing did.
+- An optional weekly note on Sunday evening reminds you to look. It never shows a measurement on the Lock Screen.
+- Guided walks. An interval walk (three minutes brisk, three minutes easy) or a steady brisk walk, with your steps a minute against 100, a tap at every change of pace, notifications while your iPhone is in your pocket, and the walk on your Lock Screen and in the Dynamic Island.
+- Every walk is kept in History, and its summary shows your usual walking speed from Health.

@@ -11,3 +11,7 @@ To see the app populated on a device that has not been walked with, walk a short
 WIDGETS AND HISTORY (3.2)
 
 The Home Screen and Lock Screen widgets read today's count from the app through an App Group, and ask the device pedometer directly when the system allows it. The "last seven days" card and "same time yesterday" line are read from the device pedometer's own history, which iOS keeps for about a week. Still no HealthKit entitlement, no network and no account.
+
+GUIDED WALKS (3.3)
+
+The Guided walk card starts a timed walk. During it the app reads the same CoreMotion pedometer (steps, distance, cadence); it does not use location. At the first walk the app asks for notification permission, which it uses only to schedule the pace-change cues and the end-of-walk notice as local notifications; nothing is sent from a server. The walk also shows as a Live Activity. The summary states measured numbers only (steps, distance, minutes at 100 or more steps a minute) and cites the published study behind the 100 steps a minute figure; it makes no health claim. To see a walk without walking, start one and end it from the walk screen.

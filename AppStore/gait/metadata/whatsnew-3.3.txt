@@ -1,0 +1,7 @@
+NEW
+- Guided walks. Choose an interval walk (three minutes brisk, three minutes easy, for 18, 24 or 30 minutes) or a steady brisk walk of 10, 20 or 30 minutes.
+- While you walk, Gait shows your steps a minute against 100, the pace researchers use as the mark of a brisk walk, and your iPhone taps at every change of pace.
+- With your iPhone in your pocket, a notification tells you when to speed up or ease off, and the walk's clock runs on your Lock Screen and in the Dynamic Island.
+- At the end you see your steps, distance, and how many minutes you spent at 100 steps a minute or more. Gait keeps your walks for a week.
+
+The walks count with the same motion sensor as the rest of the app. Still no Health access, no location and no account.

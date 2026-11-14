@@ -1,1 +1,1 @@
-gait,walking speed,steadiness,mobility,balance,asymmetry,step length,health,pedometer
+gait,walking speed,steadiness,mobility,balance,asymmetry,step length,brisk walk,interval walking

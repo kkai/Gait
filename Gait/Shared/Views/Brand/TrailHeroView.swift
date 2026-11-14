@@ -244,9 +244,12 @@ struct TrailHeroView<Accessory: View>: View {
     }
 
     /// Once, on the third day a goal is reached: late enough that the app has
-    /// earned an opinion, and at a moment the user is pleased with it.
+    /// earned an opinion, and at a moment the user is pleased with it. A
+    /// finished guided walk may have asked first; see `ReviewPacing`.
     private func askForReviewIfDue() {
-        guard celebratedDays == CelebrationDefaults.reviewOnDay, !PreviewData.isEnabled else { return }
+        guard celebratedDays == CelebrationDefaults.reviewOnDay, !PreviewData.isEnabled,
+              !ReviewPacing.hasAsked else { return }
+        ReviewPacing.markAsked()
         Task {
             try? await Task.sleep(for: .seconds(1.5))
             requestReview()

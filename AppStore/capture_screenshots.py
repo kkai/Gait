@@ -48,6 +48,7 @@ APPS = {
         "scenes": [
             ("01-today", []),
             ("02-goal", ["-GaitUIScene", "complete"]),
+            ("03-walk", ["-GaitUIScene", "walk"]),
             # No tip-jar scene. StoreKit configuration is attached to the
             # *scheme*, and `simctl launch` bypasses it, so the sheet renders
             # its "App Store is not reachable" state. Leading a free app's

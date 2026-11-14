@@ -29,11 +29,15 @@ struct GaitProRootView: View {
     /// store would mean three authorization requests and three pedometer
     /// sessions for one app.
     @State private var healthStore = HealthStore()
+    /// Here rather than in the Mobility tab, so Today's walk summary can show
+    /// the reader's usual walking speed from the same reading.
+    @State private var mobilityStore = MobilityStore()
     @State private var selection: ProTab = .initialFromLaunchArguments
     @State private var showingPrimer = false
     /// Set by Not Now, so the primer does not come back on every launch. The
     /// Allow buttons on Today and Mobility still ask, and say why themselves.
     @AppStorage("healthPrimerDeclined") private var primerDeclined = false
+    @AppStorage(WeeklyNote.enabledKey) private var weeklyNoteEnabled = false
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -69,7 +73,15 @@ struct GaitProRootView: View {
         }
         .brandMinimizingTabBar()
         .environment(healthStore)
+        .environment(mobilityStore)
+        // A tapped weekly note opens the comparison it announced.
+        .onChange(of: NotificationRelay.shared.route) { _, route in
+            guard route == NotificationRelay.weeklyNote else { return }
+            selection = .mobility
+            NotificationRelay.shared.route = nil
+        }
         .task {
+            if weeklyNoteEnabled { await WeeklyNote.apply(enabled: true) }
             healthStore.initializePodometer()
             // Also sets `access`, which Today and Mobility read for their
             // empty states.
@@ -108,6 +120,9 @@ struct GaitProRootView: View {
     private func loadHistory() async {
         try? await healthStore.calculateSteps()
         await healthStore.loadGoalDays()
+        // Also feeds the usual walking speed under Today's walk summary,
+        // which should not wait for the Mobility tab to be opened.
+        await mobilityStore.load()
     }
 }
 

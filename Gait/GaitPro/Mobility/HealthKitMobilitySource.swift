@@ -101,7 +101,12 @@ struct FixtureMobilitySource: MobilityDataSource {
             }
             let phase = Double(offset)
             let wobble = sin(phase / 3.1) * 0.04 + sin(phase / 7.7) * 0.025
-            return MobilitySample(date: date, value: baseline * (1 + wobble))
+            // Walking speed climbs over the last three weeks, so a screenshot
+            // shows one change past the noise next to metrics that held steady.
+            let climb = metric == .walkingSpeed
+                ? max(0, (phase - Double(days - 22)) / 22) * 0.26
+                : 0
+            return MobilitySample(date: date, value: baseline * (1 + wobble) + climb)
         }
 
         return .ready(MobilitySeries(metric: metric, samples: samples))

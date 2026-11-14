@@ -28,6 +28,7 @@ struct GoalSettingsView: View {
     @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
 
     @State private var exactText = ""
+    @AppStorage(WeeklyNote.enabledKey) private var weeklyNoteEnabled = false
     @FocusState private var exactFieldFocused: Bool
 
     private static let presets = [5_000, 7_500, 10_000, 12_500, 15_000]
@@ -72,6 +73,13 @@ struct GoalSettingsView: View {
                 } footer: {
                     Text("Between \(GoalDefaults.range.lowerBound.formatted()) and \(GoalDefaults.range.upperBound.formatted()) steps.")
                 }
+
+                Section {
+                    Toggle("Weekly note", isOn: $weeklyNoteEnabled)
+                } footer: {
+                    Text("A reminder on Sunday evening to look at how your walking compares with your usual. "
+                         + "It never shows a measurement on the Lock Screen.")
+                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -99,6 +107,14 @@ struct GoalSettingsView: View {
                 if !focused { commitExact() }
             }
             .sensoryFeedback(.selection, trigger: dailyStepGoal)
+            .onChange(of: weeklyNoteEnabled) { _, enabled in
+                Task {
+                    // Refused permission turns the switch back off rather
+                    // than leaving it on for a note that cannot arrive.
+                    let scheduled = await WeeklyNote.apply(enabled: enabled)
+                    if enabled && !scheduled { weeklyNoteEnabled = false }
+                }
+            }
         }
     }
 
