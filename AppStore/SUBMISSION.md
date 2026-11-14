@@ -342,3 +342,13 @@ for thirteen years.
 charges. That was a deliberate call, but it means the App Store Connect price
 must be raised before the site is published, or the page misstates the price to
 anyone App Review sends there.
+
+## Analytics reports (since 2026-11-14)
+
+ONGOING `analyticsReportRequests` exist for both records (Gait
+`b6e85810-0b71-422f-b838-4e92d55c9fde`, Gait Pro
+`b5134b7d-e2e3-42a1-86d0-63738cf7b4ce`). Apple fills them with a day or two of
+delay; read with `asc.py GET analyticsReportRequests/<id>/reports`, then
+`analyticsReports/<id>/instances` and the instance's `segments` (gzip CSV
+URLs). Downloads are under the "App Store Downloads" category. No vendor
+number is on file, so the sales-report endpoint is not an option.

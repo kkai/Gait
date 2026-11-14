@@ -81,6 +81,7 @@ struct GaitProRootView: View {
             NotificationRelay.shared.route = nil
         }
         .task {
+            if weeklyNoteEnabled { weeklyNoteEnabled = await WeeklyNote.isDeliverable() }
             if weeklyNoteEnabled { await WeeklyNote.apply(enabled: true) }
             healthStore.initializePodometer()
             // Also sets `access`, which Today and Mobility read for their
@@ -122,7 +123,7 @@ struct GaitProRootView: View {
         await healthStore.loadGoalDays()
         // Also feeds the usual walking speed under Today's walk summary,
         // which should not wait for the Mobility tab to be opened.
-        await mobilityStore.load()
+        await mobilityStore.load(key: healthStore.accessChecks)
     }
 }
 

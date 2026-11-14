@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The start card on Today: pick a walk, start it, see the last one.
 struct WalkCardView: View {
@@ -8,6 +9,12 @@ struct WalkCardView: View {
     @AppStorage("walkKind") private var kindRaw = WalkPlan.standard.kind.rawValue
     @AppStorage("walkIntervalRounds") private var rounds = WalkPlan.standard.length
     @AppStorage("walkBriskMinutes") private var briskMinutes = 20
+
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
+    /// Re-read on every return to the app, since Motion access is changed in
+    /// Settings.
+    @State private var availability = CoreMotionStore.currentAvailability
 
     private var kind: WalkPlan.Kind { WalkPlan.Kind(rawValue: kindRaw) ?? .intervals }
 
@@ -19,6 +26,43 @@ struct WalkCardView: View {
     }
 
     var body: some View {
+        Group {
+            switch availability {
+            case .counting: card
+            case .needsPermission: blocked
+            // An iPad or Mac without a step counter: a walk there would
+            // record nothing, so there is no card to offer.
+            case .unsupported: EmptyView()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { availability = CoreMotionStore.currentAvailability }
+        }
+    }
+
+    /// Motion access refused: the walk would count nothing, so say why.
+    private var blocked: some View {
+        VStack(alignment: .leading, spacing: BrandMetrics.s3) {
+            Text("Guided walk")
+                .font(BrandType.sectionTitle)
+                .foregroundStyle(.primary)
+            Text("Guided walks count your steps with Motion & Fitness, which is turned off for this app.")
+                .font(BrandType.metricLabel)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .font(BrandType.metricLabel)
+            .brandButton()
+            .tint(BrandPalette.mark)
+        }
+        .padding(BrandMetrics.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .brandCard()
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: BrandMetrics.s3) {
             Text("Guided walk")
                 .font(BrandType.sectionTitle)

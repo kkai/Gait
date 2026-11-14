@@ -50,6 +50,16 @@ final class WalkSession {
     /// The most recent finished walk, for the start card.
     private(set) var lastWalk: WalkRecord?
 
+    /// Whether the pace cues can reach a phone in a pocket: nil until known.
+    /// Refused notifications mean cues only with the screen on, and the walk
+    /// screen says so rather than promising them.
+    private(set) var cuesAllowed: Bool?
+    /// Whether the walk can show on the Lock Screen and in the Dynamic Island.
+    private(set) var liveActivitiesAllowed = true
+
+    /// Walks ended before this are not kept: a mis-tap, not a walk.
+    static let shortestKept: TimeInterval = 60
+
     private let pedometer = CMPedometer()
     private var ticker: Task<Void, Never>?
     private var lastCadenceUpdate: Date?
@@ -92,7 +102,8 @@ final class WalkSession {
         startTicking()
         let start = start
         Task {
-            await scheduleCues(for: plan, from: start)
+            cuesAllowed = await scheduleCues(for: plan, from: start)
+            await refreshPermissions()
             startActivity()
         }
     }
@@ -105,6 +116,12 @@ final class WalkSession {
             return
         }
         lastWalk = WalkLog.latest
+        // A walk asked for from Siri, Shortcuts or Control Center, which
+        // opened the app to start it.
+        if WalkLog.active == nil, stage != .running, let requested = WalkIntentBridge.takePending() {
+            begin(requested)
+            return
+        }
         guard let active = WalkLog.active else {
             if stage == .running { stage = .idle }
             return
@@ -124,7 +141,23 @@ final class WalkSession {
             startTicking()
             reattachActivity()
         }
-        Task { await refreshTotals() }
+        Task {
+            await refreshTotals()
+            await refreshPermissions()
+        }
+    }
+
+    /// Re-reads both permissions, which can change in Settings mid-walk.
+    func refreshPermissions() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral: cuesAllowed = true
+        case .denied: cuesAllowed = false
+        default: break
+        }
+        #if canImport(ActivityKit)
+        liveActivitiesAllowed = ActivityAuthorizationInfo().areActivitiesEnabled
+        #endif
     }
 
     // MARK: - End
@@ -149,6 +182,14 @@ final class WalkSession {
         pedometer.stopUpdates()
         WalkLog.active = nil
         cancelCues()
+
+        // A walk ended within its first minute was a mis-tap. Keep nothing,
+        // and go straight back to the start card.
+        if endDate.timeIntervalSince(start) < Self.shortestKept {
+            endActivity(steps: steps, immediately: true)
+            stage = .idle
+            return
+        }
 
         let totals = await Self.query(pedometer, from: start, to: endDate)
         let perMinute = await stepsPerMinute(to: endDate)
@@ -276,9 +317,10 @@ final class WalkSession {
     /// Permission is asked here, at the first Start, where the reason is
     /// obvious. Refused, the walk still works; it just cannot tap you on the
     /// shoulder while the app is in your pocket.
-    private func scheduleCues(for plan: WalkPlan, from start: Date) async {
+    @discardableResult
+    private func scheduleCues(for plan: WalkPlan, from start: Date) async -> Bool {
         let center = UNUserNotificationCenter.current()
-        guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
+        guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return false }
         cancelCues()
 
         for (offset, phase) in plan.phases.enumerated().dropFirst() {
@@ -298,6 +340,7 @@ final class WalkSession {
         done.body = "Open Gait to see your minutes."
         done.sound = .default
         schedule(done, id: "\(NotificationRelay.walkPrefix)end", at: start.addingTimeInterval(plan.duration))
+        return true
     }
 
     private func schedule(_ content: UNNotificationContent, id: String, at date: Date) {
@@ -347,12 +390,13 @@ final class WalkSession {
         #endif
     }
 
-    private func endActivity(steps: Int) {
+    private func endActivity(steps: Int, immediately: Bool = false) {
         #if canImport(ActivityKit)
         let content = ActivityContent(state: WalkActivityAttributes.ContentState(steps: steps, ended: true),
                                       staleDate: nil)
+        let policy: ActivityUIDismissalPolicy = immediately ? .immediate : .after(.now.addingTimeInterval(15 * 60))
         for activity in Activity<WalkActivityAttributes>.activities {
-            Task { await activity.end(content, dismissalPolicy: .after(.now.addingTimeInterval(15 * 60))) }
+            Task { await activity.end(content, dismissalPolicy: policy) }
         }
         #endif
     }
@@ -381,6 +425,7 @@ final class WalkSession {
     private func stagePreview() {
         guard !previewStaged else { return }
         previewStaged = true
+        cuesAllowed = true
         let plan = WalkPlan.standard
         let yesterday = Date.now.addingTimeInterval(-26 * 3600)
         lastWalk = WalkRecord(plan: plan, start: yesterday, end: yesterday.addingTimeInterval(plan.duration),

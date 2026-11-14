@@ -1,5 +1,6 @@
 import SwiftUI
 import StoreKit
+import UIKit
 
 /// The full-screen walk: live while it runs, then its summary.
 ///
@@ -13,6 +14,7 @@ struct WalkSessionView<Extra: View>: View {
 
     @State private var confirmingEnd = false
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         ZStack {
@@ -51,6 +53,11 @@ struct WalkSessionView<Extra: View>: View {
         }
         .sensoryFeedback(.warning, trigger: session.nudges)
         .sensoryFeedback(.success, trigger: session.stage == .running) { old, new in old && !new }
+        // VoiceOver hears the change the haptic marks for everyone else.
+        .onChange(of: session.phaseIndex) { old, new in
+            guard old != nil, new != nil, let phase = session.phase else { return }
+            AccessibilityNotification.Announcement(phaseDescription(phase)).post()
+        }
         .onChange(of: session.reviewRequests) {
             Task {
                 try? await Task.sleep(for: .seconds(1.5))
@@ -84,17 +91,20 @@ struct WalkSessionView<Extra: View>: View {
                                 .offset(x: max(0, proxy.size.width * session.progress - 1.5), y: -4)
                         }
                     }
+                // Elapsed and remaining rather than a clock time: the walk is
+                // measured in minutes, and a time of day under a 9:41 status
+                // bar made the screenshots look wrong.
                 HStack {
                     Text(Duration.seconds(session.elapsed).formatted(.time(pattern: .minuteSecond)))
                     Spacer()
-                    Text("Ends \(session.end.formatted(date: .omitted, time: .shortened))")
+                    Text("\(minutesLeft) min left")
                 }
                 .font(BrandType.caption.monospacedDigit())
                 .foregroundStyle(BrandPalette.inkSecondary)
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Walk progress")
-            .accessibilityValue("\(Int(session.progress * 100)) percent, ends at \(session.end.formatted(date: .omitted, time: .shortened))")
+            .accessibilityValue("\(Int(session.progress * 100)) percent, \(minutesLeft) minutes left")
 
             cadenceCard
 
@@ -106,9 +116,7 @@ struct WalkSessionView<Extra: View>: View {
                 }
             }
 
-            Text("Cues arrive as notifications while your iPhone is in your pocket.")
-                .font(BrandType.caption)
-                .foregroundStyle(BrandPalette.inkSecondary)
+            cueNote
 
             Button(role: .destructive) {
                 confirmingEnd = true
@@ -143,9 +151,56 @@ struct WalkSessionView<Extra: View>: View {
                 .font(BrandType.hero(size: 34))
                 .foregroundStyle(BrandPalette.ink)
                 .multilineTextAlignment(.trailing)
-                .accessibilityLabel("Time left in this phase")
         }
-        .accessibilityElement(children: .combine)
+        // Spelled out: a combined element would read the timer's digits
+        // without saying what they count down to.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(session.phase.map(phaseDescription) ?? "Walk done")
+        .accessibilityValue(phaseTimeLeft)
+    }
+
+    private var minutesLeft: Int {
+        Int((max(0, session.plan.duration - session.elapsed) / 60).rounded(.up))
+    }
+
+    private func phaseDescription(_ phase: WalkPlan.Phase) -> String {
+        session.plan.kind == .intervals
+            ? "\(phase.pace.title), round \(phase.round) of \(session.plan.rounds)"
+            : phase.pace.title
+    }
+
+    private var phaseTimeLeft: String {
+        let left = Int(max(0, session.phaseEnd.timeIntervalSince(session.now)))
+        return Duration.seconds(left).formatted(.units(allowed: [.minutes, .seconds], width: .wide)) + " left"
+    }
+
+    /// What reaches a phone in a pocket, said truthfully.
+    @ViewBuilder
+    private var cueNote: some View {
+        if session.cuesAllowed == false {
+            VStack(alignment: .leading, spacing: BrandMetrics.s2) {
+                Label("Notifications are off for Gait, so the pace cues only come while this screen is on.",
+                      systemImage: "bell.slash")
+                    .font(BrandType.caption)
+                    .foregroundStyle(BrandPalette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Turn On in Settings") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                        openURL(url)
+                    }
+                }
+                .font(BrandType.caption.weight(.semibold))
+                .brandButton()
+                .tint(BrandPalette.mark)
+            }
+        } else {
+            Text(session.liveActivitiesAllowed
+                 ? "Cues arrive as notifications while your iPhone is in your pocket, and the walk stays on your Lock Screen."
+                 : "Cues arrive as notifications while your iPhone is in your pocket. Live Activities are off, so the walk does not show on your Lock Screen.")
+                .font(BrandType.caption)
+                .foregroundStyle(BrandPalette.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// The number the walk is about, against the line it is measured by.
@@ -242,8 +297,7 @@ struct WalkSummaryContent<Extra: View>: View {
                     Text(record.completed ? "Walk done" : "Walk ended")
                         .font(BrandType.display)
                         .foregroundStyle(BrandPalette.ink)
-                    Text("\(record.plan.title) · \(record.minutes) min · "
-                         + record.start.formatted(date: .omitted, time: .shortened))
+                    Text("\(record.plan.title) · \(record.minutes) min")
                         .font(BrandType.metricLabel)
                         .foregroundStyle(BrandPalette.inkSecondary)
                 }
@@ -328,6 +382,11 @@ private struct WalkSessionCover<Extra: View>: ViewModifier {
             .onAppear { session.restore() }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { session.restore() }
+            }
+            // Siri or Control Center asked for a walk while the app was
+            // already in front, so there is no scene change to catch it.
+            .onReceive(NotificationCenter.default.publisher(for: WalkIntentBridge.didRequest)) { _ in
+                session.restore()
             }
     }
 }

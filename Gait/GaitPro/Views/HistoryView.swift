@@ -107,10 +107,22 @@ struct HistoryView: View {
             .navigationTitle("History")
             .brandClearNavigationBar()
             .toolbar {
-                if !healthStore.steps.isEmpty {
+                if !healthStore.steps.isEmpty || !walks.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: StepsCSV(steps: healthStore.steps, goal: dailyStepGoal),
-                                  preview: SharePreview("Steps, last \(range.rawValue)")) {
+                        Menu {
+                            if !healthStore.steps.isEmpty {
+                                ShareLink(item: StepsCSV(steps: healthStore.steps, goal: dailyStepGoal),
+                                          preview: SharePreview("Steps, last \(range.rawValue)")) {
+                                    Label("Steps CSV", systemImage: "shoeprints.fill")
+                                }
+                            }
+                            if !walks.isEmpty {
+                                ShareLink(item: WalksCSV(walks: walks),
+                                          preview: SharePreview("Walks")) {
+                                    Label("Walks CSV", systemImage: "figure.walk")
+                                }
+                            }
+                        } label: {
                             Label("Export CSV", systemImage: "square.and.arrow.up")
                         }
                     }

@@ -53,8 +53,8 @@ struct MobilityDashboardView: View {
             .brandClearNavigationBar()
             // Keyed on access so the cards re-resolve once the first-launch
             // Health sheet is answered, instead of staying "not shared".
-            .task(id: healthStore.accessChecks) { await store.load() }
-            .refreshable { await store.load() }
+            .task(id: healthStore.accessChecks) { await store.load(key: healthStore.accessChecks) }
+            .refreshable { await store.load(key: healthStore.accessChecks, force: true) }
         }
         .environment(\.brandVariant, .pro)
     }

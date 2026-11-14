@@ -16,6 +16,13 @@ enum WeeklyNote {
     /// Sunday, six in the evening, local time.
     static let schedule = DateComponents(hour: 18, weekday: 1)
 
+    /// Whether notifications are still allowed. Turned off in Settings, the
+    /// switch would otherwise stay on for a note that can never arrive.
+    static func isDeliverable() async -> Bool {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        return status == .authorized || status == .provisional || status == .ephemeral
+    }
+
     /// Brings the pending notification in line with the setting. Turning it on
     /// asks for permission, at the moment the reason is obvious.
     @discardableResult

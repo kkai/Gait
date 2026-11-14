@@ -61,7 +61,19 @@ final class MobilityStore {
         }
     }
 
-    func load() async {
+    /// Reads every metric, unless the same reading was made moments ago.
+    ///
+    /// `key` is whatever the caller's reading depends on (the Health access
+    /// checks counter): the root reads at launch and the Mobility tab asks
+    /// again when it first appears, and without this the same 8 x 71 days of
+    /// queries ran twice. Pull to refresh passes `force`.
+    func load(key: Int? = nil, force: Bool = false) async {
+        if !force, let key, key == lastKey, let lastLoaded,
+           Date.now.timeIntervalSince(lastLoaded) < Self.freshFor {
+            return
+        }
+        lastKey = key
+        lastLoaded = .now
         isLoading = true
         defer { isLoading = false }
 
@@ -98,6 +110,10 @@ final class MobilityStore {
         }
         hasLoaded = true
     }
+
+    private var lastKey: Int?
+    private var lastLoaded: Date?
+    static let freshFor: TimeInterval = 5 * 60
 
     /// Whether `load()` has finished at least once.
     private(set) var hasLoaded = false

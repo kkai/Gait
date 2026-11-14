@@ -99,6 +99,9 @@ struct GoalSettingsView: View {
                 }
             }
             .onAppear { exactText = String(dailyStepGoal) }
+            .task {
+                if weeklyNoteEnabled, !(await WeeklyNote.isDeliverable()) { weeklyNoteEnabled = false }
+            }
             .onChange(of: dailyStepGoal) { _, goal in
                 if !exactFieldFocused { exactText = String(goal) }
                 WidgetBridge.reload()
