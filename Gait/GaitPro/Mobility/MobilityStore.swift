@@ -27,6 +27,8 @@ final class MobilityStore {
     private(set) var states: [MobilityMetric: MetricState] = [:]
     /// "Your usual" per metric, where there is enough history for one.
     private(set) var baselines: [MobilityMetric: MobilityBaseline] = [:]
+    /// This month so far against last month, per metric, for the summary card.
+    private(set) var months: [MobilityMetric: MonthSummary.Comparison] = [:]
     private(set) var isLoading = false
     /// Whether Health exists here and whether its sheet has been answered.
     private(set) var access: HealthAccess = .asked
@@ -98,14 +100,17 @@ final class MobilityStore {
                 }
                 if let series = state.series {
                     baselines[metric] = MobilityBaseline.compute(metric: metric, samples: series.samples)
+                    months[metric] = MonthSummary.compare(metric: metric, samples: series.samples)
                     state = .ready(series.lastDays(Self.window))
                 } else {
                     baselines[metric] = nil
+                    months[metric] = nil
                 }
                 states[metric] = state
             } catch {
                 states[metric] = .collecting
                 baselines[metric] = nil
+                months[metric] = nil
             }
         }
         hasLoaded = true
@@ -117,6 +122,11 @@ final class MobilityStore {
 
     /// Whether `load()` has finished at least once.
     private(set) var hasLoaded = false
+
+    /// The month comparisons worth showing, in dashboard order.
+    var monthComparisons: [MonthSummary.Comparison] {
+        MobilityMetric.allCases.compactMap { months[$0] }
+    }
 
     func baseline(for metric: MobilityMetric) -> MobilityBaseline? {
         baselines[metric]

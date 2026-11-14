@@ -1,1 +1,1 @@
-Steps counted on your iPhone. One source, one number, nothing to reconcile. No Health permission, no account, no ads.
+Counts steps with your iPhone's own sensor: no Health access, no account, no ads. New: guided interval walks with a cue at every change of pace.

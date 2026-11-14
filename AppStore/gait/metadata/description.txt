@@ -1,4 +1,4 @@
-Gait counts your steps on your iPhone. That is the whole idea.
+Gait counts your steps on your iPhone, with no Health access. That is the whole idea.
 
 ONE SOURCE, ONE NUMBER
 
@@ -16,7 +16,17 @@ A GOAL THAT FITS
 
 Choose 5,000, 8,000, 10,000 or 12,000 steps. The trail redraws to match.
 
-Built for iPhone and iPad, in light and dark.
+GUIDED WALKS
+
+Pick an interval walk (three minutes brisk, three minutes easy) or a steady brisk walk. Gait shows your steps a minute against 100, the pace researchers use as the mark of a brisk walk, and tells you when to speed up or ease off, even with your iPhone in your pocket. The walk runs on your Lock Screen and in the Dynamic Island. Start one from Siri, Shortcuts or Control Center.
+
+WIDGETS, YESTERDAY AND THE WEEK
+
+Home Screen and Lock Screen widgets, how far ahead of this time yesterday you are, and the last seven days your iPhone remembers.
+
+MADE FOR IPHONE
+
+Gait counts with the motion sensor inside your iPhone. Most iPads have no step counter, so Gait cannot count steps on them. Light and dark, Dynamic Type and VoiceOver throughout.
 
 Gait is free and always has been. If it earns a place on your home screen there is a tip jar, and that is the only thing it will ever ask you for.
 

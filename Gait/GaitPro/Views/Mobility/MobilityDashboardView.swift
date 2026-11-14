@@ -22,6 +22,8 @@ struct MobilityDashboardView: View {
 
     @Environment(MobilityStore.self) private var store
     @Environment(HealthStore.self) private var healthStore
+    @AppStorage(GoalDefaults.key, store: .gaitShared) private var dailyStepGoal = GoalDefaults.defaultGoal
+    @State private var walks: [WalkRecord] = []
 
     var body: some View {
         NavigationStack {
@@ -34,6 +36,10 @@ struct MobilityDashboardView: View {
                         accessNotice
                         if store.access == .asked, store.hasLoaded {
                             UsualRangeCard(store: store)
+                            MonthSummaryCard(store: store,
+                                             totals: healthStore.dailyTotals,
+                                             goal: dailyStepGoal,
+                                             walks: walks)
                         }
 
                         ForEach(MobilityGroup.allCases) { group in
@@ -55,6 +61,7 @@ struct MobilityDashboardView: View {
             // Health sheet is answered, instead of staying "not shared".
             .task(id: healthStore.accessChecks) { await store.load(key: healthStore.accessChecks) }
             .refreshable { await store.load(key: healthStore.accessChecks, force: true) }
+            .onAppear { walks = WalkLog.records() }
         }
         .environment(\.brandVariant, .pro)
     }

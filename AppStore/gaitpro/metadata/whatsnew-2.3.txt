@@ -2,6 +2,7 @@ NEW
 - Your usual. Each walking measurement now shows your usual level (the eight weeks before last) next to your last two weeks.
 - Gait Pro calls a change only when it is larger than Apple's own figure for what Health can measure reliably. Walking speed and step length get a call; the rest show their numbers without one.
 - A card at the top of Mobility lists what moved past that line lately, or tells you that nothing did.
+- This month so far, compared with last month: steps a day, goal days, guided walks and each walking measurement, by the same rule.
 - An optional weekly note on Sunday evening reminds you to look. It never shows a measurement on the Lock Screen.
 - Guided walks. An interval walk (three minutes brisk, three minutes easy) or a steady brisk walk, with your steps a minute against 100, a tap at every change of pace, notifications while your iPhone is in your pocket, and the walk on your Lock Screen and in the Dynamic Island.
 - Every walk is kept in History, and its summary shows your usual walking speed from Health.
