@@ -5,7 +5,7 @@ Gait Pro does not measure anything. Every value it shows is computed by Apple He
 It reads the following, all read-only, with no write access requested:
 - Step count
 - Walking speed, walking step length, walking asymmetry percentage, walking double support percentage
-- Apple walking steadiness, and the walking steadiness event category
+- Apple walking steadiness
 - Six-minute walk test distance
 - Stair ascent speed and stair descent speed
 

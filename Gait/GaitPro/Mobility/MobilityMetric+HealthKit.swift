@@ -65,9 +65,10 @@ extension MobilityMetric {
         for metric in MobilityMetric.allCases {
             types.insert(metric.quantityType)
         }
-        // Steadiness carries its OK / Low / Very Low classification as a
-        // separate category sample, not on the quantity.
-        types.insert(HKCategoryType(.appleWalkingSteadinessEvent))
+        // Not the walking steadiness *event* category: the OK / Low / Very Low
+        // label comes from `HKAppleWalkingSteadinessClassification` on the
+        // quantity, and nothing reads the events. Requesting a type the app
+        // never uses is what guideline 5.1.1 rejects.
         return types
     }
 }

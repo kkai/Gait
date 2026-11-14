@@ -12,6 +12,7 @@
 // free binary cannot read Health because the code is not in it.
 #if GAITPRO
 import SwiftUI
+import Combine
 
 /// Gait Pro's shell.
 ///
@@ -112,6 +113,16 @@ struct GaitProRootView: View {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task { await healthStore.refreshToday() }
+        }
+        // Midnight with the app open: today starts again and yesterday joins
+        // the history, without waiting for a trip to the background.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
+            .receive(on: RunLoop.main)) { _ in
+            Task {
+                await healthStore.refreshToday()
+                // "The last two weeks" moved by a day.
+                await mobilityStore.load(key: healthStore.accessChecks, force: true)
+            }
         }
     }
 

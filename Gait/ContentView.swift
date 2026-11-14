@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Combine
 
 /// Gait, free: one screen, one number, no account and no Health permission.
 ///
@@ -75,6 +76,13 @@ struct ContentView: View {
                 motionStore.initializePodometer()
                 Task { await history.refresh(force: true) }
             }
+        }
+        // Midnight with the app open: the count has to start the new day
+        // without waiting for a trip to the background.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
+            .receive(on: RunLoop.main)) { _ in
+            motionStore.initializePodometer()
+            Task { await history.refresh(force: true) }
         }
         // Yesterday's line moves with the clock and brisk minutes with the
         // walking, so both follow the count. `refresh` asks at most once a minute.
