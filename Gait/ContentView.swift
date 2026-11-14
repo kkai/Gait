@@ -308,8 +308,7 @@ struct ContentView: View {
                         .padding(.vertical, BrandMetrics.s1)
                         .frame(maxWidth: .infinity)
                 }
-                .brandProminentButton()
-                .tint(BrandPalette.mark)
+                .brandMarkProminentButton()
 
                 Button("Tip jar") { showingPayment = true }
                     .font(BrandType.metricLabel)
@@ -334,7 +333,7 @@ private struct GoalPresetButton: View {
     var body: some View {
         Group {
             if isSelected {
-                button.brandProminentButton()
+                button.brandMarkProminentButton()
             } else {
                 button.brandButton()
             }

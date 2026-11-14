@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Every other place Liquid Glass is reached for, behind one availability
 /// branch each.
@@ -20,6 +21,40 @@ extension View {
         } else {
             buttonStyle(.borderedProminent)
         }
+    }
+
+    /// The prominent action filled with periwinkle, with a label that stays
+    /// legible on it.
+    ///
+    /// The prominent styles draw a white label. That is 4.3:1 on light
+    /// periwinkle but only 2.3:1 on the dusk periwinkle dark mode uses, so in
+    /// dark mode the label turns deep navy instead (7.8:1). Use this rather
+    /// than `brandProminentButton().tint(BrandPalette.mark)`.
+    func brandMarkProminentButton() -> some View {
+        brandProminentButton()
+            .tint(BrandPalette.mark)
+            .foregroundStyle(Self.onMark)
+    }
+
+    /// Text and symbols drawn on a periwinkle fill.
+    private static var onMark: Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0x0E / 255, green: 0x16 / 255, blue: 0x33 / 255, alpha: 1)
+                : .white
+        })
+    }
+
+    /// The destructive action on a screen that also has a prominent one, such
+    /// as ending a walk.
+    ///
+    /// Secondary glass with a red label, as the system draws a destructive
+    /// button: the role is said by colour *and* by the words, and the button
+    /// stays quieter than the screen's primary action. `.glass` does not turn
+    /// a `.destructive` role red by itself, which is why the tint is explicit.
+    func brandDestructiveButton() -> some View {
+        brandButton()
+            .tint(.red)
     }
 
     /// Secondary actions.

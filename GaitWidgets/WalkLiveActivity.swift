@@ -7,6 +7,10 @@ import WidgetKit
 /// Built for a suspended app: the clock, the countdown and the position on
 /// the phase bar are all timer views drawn from the walk's start, so they
 /// keep moving without a single update. Only the step count waits for the app.
+///
+/// Colour follows the app's rule: periwinkle for the symbol and the bars,
+/// never for words. The activity's backdrop is not ours to choose (the Lock
+/// Screen tints and dims it), so text stays on the system colours.
 struct WalkLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WalkActivityAttributes.self) { context in
@@ -16,13 +20,26 @@ struct WalkLiveActivity: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(context.attributes.plan.title, systemImage: "figure.walk")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(BrandPalette.mark)
+                    Label {
+                        Text(context.attributes.plan.title)
+                            .foregroundStyle(.white)
+                    } icon: {
+                        Image(systemName: "figure.walk")
+                            .foregroundStyle(BrandPalette.mark)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
+                    // The number the island is for, at the size the expanded
+                    // view is for. A timer text claims the width of its
+                    // widest value, so it is capped and pinned trailing.
                     remaining(context)
-                        .font(.caption.monospacedDigit())
+                        .font(.system(.title2, design: .rounded).weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: 84, alignment: .trailing)
+                        .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -31,18 +48,38 @@ struct WalkLiveActivity: Widget {
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
+                    .padding(.horizontal, 4)
                 }
             } compactLeading: {
                 Image(systemName: "figure.walk")
                     .foregroundStyle(BrandPalette.mark)
             } compactTrailing: {
                 remaining(context)
-                    .font(.caption2.monospacedDigit())
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.white)
                     .frame(maxWidth: 44)
             } minimal: {
-                Image(systemName: "figure.walk")
-                    .foregroundStyle(BrandPalette.mark)
+                // Sharing the island with another activity: the walk as a
+                // ring that fills with the walk, the way the system timers
+                // show themselves, with the walker inside it.
+                if context.state.ended {
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(BrandPalette.mark)
+                } else {
+                    ProgressView(timerInterval: context.attributes.start...context.attributes.end,
+                                 countsDown: false) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        Image(systemName: "figure.walk")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(BrandPalette.mark)
+                    }
+                    .progressViewStyle(.circular)
+                    .tint(BrandPalette.mark)
+                }
             }
+            .keylineTint(BrandPalette.mark)
         }
     }
 
@@ -62,36 +99,46 @@ private struct WalkLockScreenView: View {
     var state: WalkActivityAttributes.ContentState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Label(attributes.plan.title, systemImage: "figure.walk")
-                    .font(.headline)
-                    .foregroundStyle(BrandPalette.mark)
-                Spacer()
-                if state.ended {
-                    Text("Done")
-                        .font(.headline)
-                } else {
-                    Text(timerInterval: attributes.start...attributes.end, countsDown: true)
-                        .font(.headline.monospacedDigit())
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 80, alignment: .trailing)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center) {
+                Label {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(attributes.plan.title)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text(attributes.plan.kind == .intervals
+                             ? "3 min brisk · 3 min easy"
+                             : "\(WalkPlan.briskCadence)+ steps a minute")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: "figure.walk")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(BrandPalette.mark)
                 }
+                Spacer(minLength: 8)
+                // The countdown is the glance: largest thing on the card.
+                Group {
+                    if state.ended {
+                        Label("Done", systemImage: "checkmark.circle.fill")
+                            .labelStyle(.titleAndIcon)
+                            .font(.system(.title3, design: .rounded).weight(.semibold))
+                    } else {
+                        Text(timerInterval: attributes.start...attributes.end, countsDown: true)
+                            .font(.system(.title, design: .rounded).weight(.semibold).monospacedDigit())
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: 110, alignment: .trailing)
+                    }
+                }
+                .foregroundStyle(.primary)
             }
 
             WalkTrack(attributes: attributes, ended: state.ended)
 
-            HStack {
-                Text("\(state.steps.formatted()) steps")
-                Spacer()
-                if attributes.plan.kind == .intervals {
-                    Text("3 min brisk · 3 min easy")
-                } else {
-                    Text("\(WalkPlan.briskCadence)+ steps a minute")
-                }
-            }
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
+            Text("\(state.steps.formatted()) steps")
+                .font(.subheadline.weight(.medium).monospacedDigit())
+                .foregroundStyle(.secondary)
         }
         .padding(16)
     }

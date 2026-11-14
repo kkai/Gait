@@ -109,8 +109,7 @@ struct WalkCardView: View {
                     .padding(.vertical, BrandMetrics.s1)
                     .frame(maxWidth: .infinity)
             }
-            .brandProminentButton()
-            .tint(BrandPalette.mark)
+            .brandMarkProminentButton()
 
             if let last = session.lastWalk {
                 Text(lastWalkLine(last))
@@ -140,12 +139,12 @@ private struct LengthButton: View {
     var body: some View {
         Group {
             if isSelected {
-                button.brandProminentButton()
+                button.brandMarkProminentButton()
             } else {
                 button.brandButton()
+                    .tint(BrandPalette.mark)
             }
         }
-        .tint(BrandPalette.mark)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
@@ -155,6 +154,10 @@ private struct LengthButton: View {
             Text(title)
                 .font(BrandType.metricLabel)
                 .monospacedDigit()
+                // Three across a phone: at accessibility sizes "30 min"
+                // shrinks a little rather than breaking onto two lines.
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, BrandMetrics.s1)
         }

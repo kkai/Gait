@@ -70,8 +70,7 @@ struct HealthPrimerView: View {
                         .padding(.vertical, BrandMetrics.s2)
                         .frame(maxWidth: .infinity)
                 }
-                .brandProminentButton()
-                .tint(BrandPalette.mark)
+                .brandMarkProminentButton()
 
                 Button("Not Now", action: onNotNow)
                     .font(BrandType.metricLabel)

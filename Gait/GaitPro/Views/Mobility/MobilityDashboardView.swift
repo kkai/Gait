@@ -312,9 +312,14 @@ struct BaselineLine: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: BrandMetrics.s1) {
+            HStack(alignment: .firstTextBaseline, spacing: BrandMetrics.s1) {
+                // A filled badge rather than a hairline arrow: at caption
+                // size the bare arrow was the lightest thing on the card,
+                // though it marks the one line that says something moved.
                 if baseline.verdict == .higher || baseline.verdict == .lower {
-                    Image(systemName: baseline.verdict == .higher ? "arrow.up.right" : "arrow.down.right")
+                    Image(systemName: baseline.verdict == .higher
+                          ? "arrow.up.right.circle.fill" : "arrow.down.right.circle.fill")
+                        .symbolRenderingMode(.monochrome)
                         .foregroundStyle(BrandPalette.mark)
                         .accessibilityHidden(true)
                 }
@@ -358,11 +363,16 @@ struct UsualRangeCard: View {
             } else {
                 ForEach(store.changes, id: \.metric) { change in
                     Label {
-                        Text("\(change.metric.title): \(change.directionWord ?? "different") lately "
-                             + "(\(change.metric.format(change.usual)) → \(change.metric.format(change.lately)))")
+                        // The metric's name carries the weight; the numbers
+                        // after it are the evidence.
+                        let numbers = "(\(change.metric.format(change.usual)) → \(change.metric.format(change.lately)))"
+                        Text("\(Text(change.metric.title).fontWeight(.semibold)): \(change.directionWord ?? "different") lately \(numbers)")
                             .monospacedDigit()
+                            .fixedSize(horizontal: false, vertical: true)
                     } icon: {
-                        Image(systemName: change.verdict == .higher ? "arrow.up.right" : "arrow.down.right")
+                        Image(systemName: change.verdict == .higher
+                              ? "arrow.up.right.circle.fill" : "arrow.down.right.circle.fill")
+                            .symbolRenderingMode(.monochrome)
                             .foregroundStyle(BrandPalette.mark)
                     }
                     .font(BrandType.metricLabel)
