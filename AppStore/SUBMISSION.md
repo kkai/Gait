@@ -1,6 +1,26 @@
 # Gait and Gait Pro — submission runbook
 
-## Current release: Gait 3.2 (7) and Gait Pro 2.2 (6), SUBMITTED 2026-11-06
+## Next release: Gait 3.3 (8) and Gait Pro 2.3 (7), STAGED 2026-11-21, not submitted
+
+Both drafts READY_FOR_REVIEW (readiness gate passed), release type **MANUAL**.
+To submit: `PATCH reviewSubmissions/{id}` with `{"attributes":{"submitted":true}}`.
+
+| | Gait | Gait Pro |
+|---|---|---|
+| Version | 3.3, id `43f312b9-30b8-4a3a-b771-076225937982` | 2.3, id `c157a565-3eae-4694-a1a1-78f20ab9752b` |
+| Build | **8**, id `09d407b8-d33b-4947-b64f-f1d3e8a1f584` | **7**, id `2e0db367-de87-44d4-8e19-2e16653d0741` |
+| Draft review submission | `ca518f6a-2712-4fb6-aac6-c30e984401ae` | `e99220d9-ee04-4afc-9f2a-4fdfe88f096e` |
+| Branch | `release-3.3` at 131baf5 (local) | same |
+
+Archived with `build/3.3-8/archive.sh` (ignored), IPA checklist clean, privacy
+manifests OK, validated and uploaded. AppShip pushed description, keywords,
+promo and What's New (`whatsnew.txt` = `whatsnew-3.3.txt` / `-2.3.txt`) and
+6+6 screenshots per app (only APP_IPHONE_65 and APP_IPAD_PRO_3GEN_129 sets
+exist). Review notes replaced from `metadata/review-notes.txt`; Gait subtitle
+now "iPhone steps, no Health access". Still untested on a device: cues in a
+pocket, the Live Activity on the Lock Screen, haptics, review prompt.
+
+## Previous release: Gait 3.2 (7) and Gait Pro 2.2 (6), released 2026-11-10
 
 Both WAITING_FOR_REVIEW (Gait submitted 2026-11-05 23:55 UTC, Gait Pro 00:06 UTC
 the next morning), release type **MANUAL** on both. Press Release in ASC after
